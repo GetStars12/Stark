@@ -360,3 +360,4 @@ function submitCartOrder() {
     window.open(webLink, '_blank');
   }, 500);
 }
+}
