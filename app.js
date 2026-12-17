@@ -236,10 +236,3 @@ const webLink = 'https://' + 't.me/StarkVAdmin?text=' + encodedText;
     window.open(webLink, '_blank');
   }, 500);
 }
-
-
-
-window.location.href = tgAppLink;
-setTimeout(() => {
-    window.open(webLink, '_blank');
-}, 500);
