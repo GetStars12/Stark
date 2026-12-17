@@ -208,3 +208,16 @@ function submitOrder() {
 const tgAppLink = `tg://resolve?domain=StarkVAdmin&text=${encodedText}`;
 const webLink = `https://t.me{encodedText}`;
 }
+function showScreen(screenId) {
+  document.querySelectorAll('.screen').forEach(el => {
+    el.style.display = 'none';
+    el.classList.remove('animate-tab');
+  });
+
+  const target = document.getElementById(screenId);
+  if (target) {
+    target.style.display = 'block';
+    void target.offsetWidth;
+    target.classList.add('animate-tab');
+  }
+}
