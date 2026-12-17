@@ -101,7 +101,6 @@ function updateTotalDisplay() {
     oldPriceEl.classList.add('hidden');
     finalPriceEl.innerText = basePrice + ' ₽';
   }
-}
 
 function applyPromo() {
   const code = document.getElementById('promo-input').value.trim().toLowerCase();
