@@ -13,11 +13,11 @@
   animation: fadeSlideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-button, .card, .tab-btn {
+button, .card, .tab, .nav-item {
   transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-button:active, .card:active, .tab-btn:active {
+button:active, .card:active, .tab:active, .nav-item:active {
   transform: scale(0.95);
   opacity: 0.85;
 }
