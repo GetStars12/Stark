@@ -178,19 +178,31 @@ function checkAuthState() {
 function uploadAvatar(event) {
   const file = event.target.files[0];
   if (!file) return;
-  const reader = new FileReader();
+    const reader = new FileReader();
   reader.onload = function(e) {
-    const base64 = e.target.result;
-    const img = document.createElement('img');
-    img.src = base64;
-    const preview = document.getElementById('avatar-preview');
-    preview.innerHTML = '';
-    preview.appendChild(img);
-    const userData = JSON.parse(localStorage.getItem('tgstark_user') || '{}');
-    userData.avatar = base64;
-    localStorage.setItem('tgstark_user', JSON.stringify(userData));
+    const tempImg = new Image();
+    tempImg.onload = function() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 150;
+      canvas.height = 150;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(tempImg, 0, 0, 150, 150);
+
+      const compressedBase64 = canvas.toDataURL('image/jpeg', 0.7);
+      const img = document.createElement('img');
+      img.src = compressedBase64;
+      const preview = document.getElementById('avatar-preview');
+      preview.innerHTML = '';
+      preview.appendChild(img);
+
+      const userData = JSON.parse(localStorage.getItem('tgstark_user') || '{}');
+      userData.avatar = compressedBase64;
+      localStorage.setItem('tgstark_user', JSON.stringify(userData));
+    };
+    tempImg.src = e.target.result;
   };
   reader.readAsDataURL(file);
+
 }
 
 function saveProfile() {
