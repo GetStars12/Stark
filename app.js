@@ -84,7 +84,8 @@ function switchCategory(type, el) {
 
 
 function selectItem(card, name, price) {
-    if (card) card.classList.add('selected');
+      document.querySelectorAll('.card').forEach(c => c.classList.remove('selected'));
+
   card.classList.add('selected');
   currentItem = name;
   basePrice = price;
