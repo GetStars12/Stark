@@ -4,20 +4,21 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>TgStark — Магазин Telegram Stars и Premium</title>
-  <script src="https://telegram.org"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
-    body { background-color: #09090b; color: #ffffff; min-height: 100vh; padding: 16px; padding-bottom: 90px; }
-    .header { text-align: center; margin-bottom: 20px; padding-top: 8px; }
+    body { background-color: #09090b; color: #ffffff; min-height: 100vh; padding: 16px; padding-bottom: 150px; }
+    
+    .header { text-align: center; margin-bottom: 18px; padding-top: 6px; }
     .brand { font-size: 28px; font-weight: 800; letter-spacing: 3px; background: linear-gradient(90deg, #f43f5e, #ec4899, #8b5cf6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
     .subtitle { font-size: 13px; color: #a1a1aa; margin-top: 4px; }
-    
-    .input-card { background: #18181b; border: 1px solid #27272a; border-radius: 16px; padding: 14px; margin-bottom: 18px; }
-    .input-label { font-size: 13px; color: #a1a1aa; margin-bottom: 8px; display: block; }
-    .input-field { width: 100%; background: #09090b; border: 1px solid #3f3f46; border-radius: 12px; padding: 12px 14px; color: #fff; font-size: 16px; outline: none; transition: border 0.2s; }
-    .input-field:focus { border-color: #ec4899; }
 
-    .tabs { display: flex; background: #18181b; border-radius: 14px; padding: 4px; margin-bottom: 18px; border: 1px solid #27272a; }
+    .box { background: #18181b; border: 1px solid #27272a; border-radius: 16px; padding: 14px; margin-bottom: 14px; }
+    .label { font-size: 13px; color: #a1a1aa; margin-bottom: 6px; display: block; }
+    .field { width: 100%; background: #09090b; border: 1px solid #3f3f46; border-radius: 12px; padding: 11px 14px; color: #fff; font-size: 15px; outline: none; margin-bottom: 10px; }
+    .field:focus { border-color: #ec4899; }
+    .field:last-child { margin-bottom: 0; }
+
+    .tabs { display: flex; background: #18181b; border-radius: 14px; padding: 4px; margin-bottom: 16px; border: 1px solid #27272a; }
     .tab { flex: 1; text-align: center; padding: 10px; font-size: 14px; font-weight: 600; border-radius: 10px; cursor: pointer; color: #a1a1aa; transition: 0.2s; }
     .tab.active { background: linear-gradient(90deg, #ec4899, #8b5cf6); color: #fff; }
 
@@ -25,160 +26,166 @@
     .card { background: #18181b; border: 2px solid #27272a; border-radius: 16px; padding: 16px 12px; text-align: center; cursor: pointer; transition: 0.2s; position: relative; }
     .card.selected { border-color: #ec4899; background: rgba(236, 72, 153, 0.1); }
     .card-icon { font-size: 26px; margin-bottom: 6px; }
-    .card-title { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+    .card-title { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
     .card-price { font-size: 15px; font-weight: 600; color: #fbbf24; }
     .badge { position: absolute; top: -8px; right: 10px; background: #f43f5e; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 10px; }
 
-    .hidden { display: none; }
+    .btn { width: 100%; background: linear-gradient(90deg, #ec4899, #8b5cf6); color: #fff; border: none; border-radius: 12px; padding: 12px; font-size: 15px; font-weight: 700; cursor: pointer; }
+    .btn-secondary { background: #27272a; color: #fff; border: 1px solid #3f3f46; }
+    .btn-small { width: auto; padding: 11px 18px; border-radius: 12px; }
 
-    .bottom-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #18181b; border-top: 1px solid #27272a; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; }
+    .promo-row { display: flex; gap: 8px; }
+    .promo-row .field { margin-bottom: 0; }
+    .promo-msg { font-size: 12px; margin-top: 8px; }
+    .success { color: #4ade80; }
+    .error { color: #f87171; }
+
+    .avatar-wrap { display: flex; flex-direction: column; align-items: center; margin-bottom: 16px; }
+    .avatar { width: 84px; height: 84px; border-radius: 50%; border: 2px solid #ec4899; background: #27272a; display: flex; align-items: center; justify-content: center; font-size: 32px; margin-bottom: 8px; overflow: hidden; }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .file-btn { font-size: 13px; color: #ec4899; font-weight: 600; cursor: pointer; background: none; border: none; }
+
+    .hidden { display: none !important; }
+
+    .checkout-bar { position: fixed; bottom: 64px; left: 0; right: 0; background: #18181b; border-top: 1px solid #27272a; padding: 10px 16px; display: flex; justify-content: space-between; align-items: center; z-index: 10; }
     .total-info { display: flex; flex-direction: column; }
     .total-label { font-size: 12px; color: #a1a1aa; }
     .total-price { font-size: 18px; font-weight: 800; color: #fff; }
-    .buy-btn { background: linear-gradient(90deg, #ec4899, #8b5cf6); color: #fff; border: none; border-radius: 14px; padding: 14px 24px; font-size: 16px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 15px rgba(236, 72, 153, 0.4); }
-    .buy-btn:active { transform: scale(0.97); }
+    .old-price { font-size: 12px; color: #71717a; text-decoration: line-through; margin-right: 6px; }
+    .buy-btn { background: linear-gradient(90deg, #ec4899, #8b5cf6); color: #fff; border: none; border-radius: 12px; padding: 12px 24px; font-size: 15px; font-weight: 700; cursor: pointer; }
+
+    .nav-bar { position: fixed; bottom: 0; left: 0; right: 0; height: 64px; background: #09090b; border-top: 1px solid #27272a; display: flex; z-index: 20; }
+    .nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #71717a; font-size: 11px; font-weight: 600; cursor: pointer; gap: 4px; }
+    .nav-item.active { color: #ec4899; }
+    .nav-icon { font-size: 20px; }
   </style>
 </head>
 <body>
 
   <div class="header">
     <div class="brand">STARK</div>
-    <div class="subtitle">Официальное пополнение Telegram Stars и Premium</div>
+    <div class="subtitle">Магазин Telegram Stars и Premium</div>
   </div>
 
-  <div class="input-card">
-    <label class="input-label">Введите ваш @username получателя:</label>
-    <input type="text" id="username" class="input-field" placeholder="@username" />
+  <div id="page-shop">
+    <div class="box">
+      <div class="label">Ваш @username получателя:</div>
+      <div id="slot-username"></div>
+    </div>
+
+    <div class="tabs">
+      <div class="tab active" onclick="switchCategory('stars', this)">⭐️ Telegram Stars</div>
+      <div class="tab" onclick="switchCategory('premium', this)">💎 Premium</div>
+    </div>
+
+    <div id="stars-section" class="grid">
+      <div class="card selected" onclick="selectItem(this, '50 Stars', 85)">
+        <div class="card-icon">⭐️</div>
+        <div class="card-title">50 Stars</div>
+        <div class="card-price">85 ₽</div>
+      </div>
+      <div class="card" onclick="selectItem(this, '75 Stars', 128)">
+        <div class="card-icon">⭐️</div>
+        <div class="card-title">75 Stars</div>
+        <div class="card-price">128 ₽</div>
+      </div>
+      <div class="card" onclick="selectItem(this, '100 Stars', 170)">
+        <div class="badge">ХИТ</div>
+        <div class="card-icon">⭐️</div>
+        <div class="card-title">100 Stars</div>
+        <div class="card-price">170 ₽</div>
+      </div>
+      <div class="card" onclick="selectItem(this, '250 Stars', 425)">
+        <div class="card-icon">🌟</div>
+        <div class="card-title">250 Stars</div>
+        <div class="card-price">425 ₽</div>
+      </div>
+      <div class="card" onclick="selectItem(this, '500 Stars', 850)">
+        <div class="card-icon">🌟</div>
+        <div class="card-title">500 Stars</div>
+        <div class="card-price">850 ₽</div>
+      </div>
+      <div class="card" onclick="selectItem(this, '1000 Stars', 1700)">
+        <div class="badge">ВЫГОДНО</div>
+        <div class="card-icon">💫</div>
+        <div class="card-title">1 000 Stars</div>
+        <div class="card-price">1 700 ₽</div>
+      </div>
+    </div>
+
+    <div id="premium-section" class="grid hidden">
+      <div class="card" onclick="selectItem(this, 'Telegram Premium (1 мес.)', 359)">
+        <div class="card-icon">💎</div>
+        <div class="card-title">1 месяц</div>
+        <div class="card-price">359 ₽</div>
+      </div>
+      <div class="card" onclick="selectItem(this, 'Telegram Premium (3 мес.)', 1149)">
+        <div class="card-icon">💎</div>
+        <div class="card-title">3 месяца</div>
+        <div class="card-price">1 149 ₽</div>
+      </div>
+      <div class="card" onclick="selectItem(this, 'Telegram Premium (6 мес.)', 1490)">
+        <div class="badge">ПОПУЛЯРНО</div>
+        <div class="card-icon">👑</div>
+        <div class="card-title">6 месяцев</div>
+        <div class="card-price">1 490 ₽</div>
+      </div>
+      <div class="card" onclick="selectItem(this, 'Telegram Premium (12 мес.)', 2690)">
+        <div class="badge">-25%</div>
+        <div class="card-icon">👑</div>
+        <div class="card-title">12 месяцев</div>
+        <div class="card-price">2 690 ₽</div>
+      </div>
+    </div>
   </div>
 
-  <div class="tabs">
-    <div class="tab active" onclick="switchTab('stars', this)">⭐️ Telegram Stars</div>
-    <div class="tab" onclick="switchTab('premium', this)">💎 Premium</div>
-  </div>
-
-  <!-- Сетка Stars -->
-  <div id="stars-section" class="grid">
-    <div class="card selected" onclick="selectItem(this, '50 Stars', '85 ₽')">
-      <div class="card-icon">⭐️</div>
-      <div class="card-title">50 Stars</div>
-      <div class="card-price">85 ₽</div>
+  <div id="page-promo" class="hidden">
+    <div class="box">
+      <div class="label">Активация промокода на скидку:</div>
+      <div class="promo-row">
+        <div id="slot-promo" style="flex: 1;"></div>
+        <button class="btn btn-small" onclick="applyPromo()">ОК</button>
+      </div>
+      <div id="promo-status" class="promo-msg"></div>
     </div>
-    <div class="card" onclick="selectItem(this, '75 Stars', '128 ₽')">
-      <div class="card-icon">⭐️</div>
-      <div class="card-title">75 Stars</div>
-      <div class="card-price">128 ₽</div>
-    </div>
-    <div class="card" onclick="selectItem(this, '100 Stars', '170 ₽')">
-      <div class="badge">ХИТ</div>
-      <div class="card-icon">⭐️</div>
-      <div class="card-title">100 Stars</div>
-      <div class="card-price">170 ₽</div>
-    </div>
-    <div class="card" onclick="selectItem(this, '250 Stars', '425 ₽')">
-      <div class="card-icon">🌟</div>
-      <div class="card-title">250 Stars</div>
-      <div class="card-price">425 ₽</div>
-    </div>
-    <div class="card" onclick="selectItem(this, '500 Stars', '850 ₽')">
-      <div class="card-icon">🌟</div>
-      <div class="card-title">500 Stars</div>
-      <div class="card-price">850 ₽</div>
-    </div>
-    <div class="card" onclick="selectItem(this, '1000 Stars', '1 700 ₽')">
-      <div class="badge">ВЫГОДНО</div>
-      <div class="card-icon">💫</div>
-      <div class="card-title">1 000 Stars</div>
-      <div class="card-price">1 700 ₽</div>
+    <div class="box">
+      <div style="font-size: 14px; font-weight: 700; margin-bottom: 6px;">🎁 Как работают промокоды?</div>
+      <div style="font-size: 13px; color: #a1a1aa; line-height: 1.4;">
+        Активный промокод автоматически применится к вашей покупке во вкладке «Магазин» и передастся администратору при оформлении заказа.
+      </div>
     </div>
   </div>
 
-  <!-- Сетка Premium -->
-  <div id="premium-section" class="grid hidden">
-    <div class="card" onclick="selectItem(this, 'Telegram Premium (1 мес.)', '299 ₽')">
-      <div class="card-icon">💎</div>
-      <div class="card-title">1 месяц</div>
-      <div class="card-price">299 ₽</div>
+  <div id="page-profile" class="hidden">
+    <div id="auth-screen" class="box">
+      <div style="font-size: 17px; font-weight: 700; margin-bottom: 12px; text-align: center;">Вход в аккаунт TgStark</div>
+      
+      <div id="step-phone">
+        <div class="label">Номер телефона:</div>
+        <div id="slot-login-phone" style="margin-bottom: 10px;"></div>
+        <button class="btn" onclick="sendSmsCode()">Получить код подтверждения</button>
+      </div>
+
+      <div id="step-code" class="hidden">
+        <div class="label">Введите 4-значный код из уведомления:</div>
+        <div id="slot-login-code" style="margin-bottom: 10px;"></div>
+        <button class="btn" onclick="verifySmsCode()">Подтвердить и войти</button>
+        <button class="btn btn-secondary" style="margin-top: 8px;" onclick="resetAuth()">Изменить номер</button>
+      </div>
     </div>
-    <div class="card" onclick="selectItem(this, 'Telegram Premium (3 мес.)', '849 ₽')">
-      <div class="card-icon">💎</div>
-      <div class="card-title">3 месяца</div>
-      <div class="card-price">849 ₽</div>
-    </div>
-    <div class="card" onclick="selectItem(this, 'Telegram Premium (6 мес.)', '1 490 ₽')">
-      <div class="badge">ПОПУЛЯРНО</div>
-      <div class="card-icon">👑</div>
-      <div class="card-title">6 месяцев</div>
-      <div class="card-price">1 490 ₽</div>
-    </div>
-    <div class="card" onclick="selectItem(this, 'Telegram Premium (12 мес.)', '2 690 ₽')">
-      <div class="badge">-25%</div>
-      <div class="card-icon">👑</div>
-      <div class="card-title">12 месяцев</div>
-      <div class="card-price">2 690 ₽</div>
-    </div>
-  </div>
 
-  <div class="bottom-bar">
-    <div class="total-info">
-      <span class="total-label" id="selected-name">50 Stars</span>
-      <span class="total-price" id="selected-price">85 ₽</span>
-    </div>
-    <button class="buy-btn" onclick="submitOrder()">Купить</button>
-  </div>
+    <div id="profile-screen" class="box hidden">
+      <div class="avatar-wrap">
+        <div class="avatar" id="avatar-preview">👤</div>
+        <button class="file-btn" onclick="document.getElementById('avatar-file').click()">Изменить аватарку</button>
+        <div id="slot-avatar-file"></div>
+      </div>
 
-  <script>
-    const tg = window.Telegram?.WebApp;
-    if (tg) {
-      tg.expand();
-      if (tg.initDataUnsafe?.user?.username) {
-        document.getElementById('username').value = '@' + tg.initDataUnsafe.user.username;
-      }
-    }
+      <div class="label">Никнейм:</div>
+      <div id="slot-prof-nick" style="margin-bottom: 10px;"></div>
 
-    let currentItem = '50 Stars';
-    let currentPrice = '85 ₽';
+      <div class="label">Номер телефона:</div>
+      <div id="slot-prof-phone" style="margin-bottom: 10px;"></div>
 
-    function switchTab(type, el) {
-      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-      el.classList.add('active');
-      if (type === 'stars') {
-        document.getElementById('stars-section').classList.remove('hidden');
-        document.getElementById('premium-section').classList.add('hidden');
-        selectItem(document.querySelector('#stars-section .card'), '50 Stars', '85 ₽');
-      } else {
-        document.getElementById('stars-section').classList.add('hidden');
-        document.getElementById('premium-section').classList.remove('hidden');
-        selectItem(document.querySelector('#premium-section .card'), 'Telegram Premium (1 мес.)', '299 ₽');
-      }
-    }
-
-    function selectItem(card, name, price) {
-      document.querySelectorAll('.card').forEach(c => c.classList.remove('selected'));
-      card.classList.add('selected');
-      currentItem = name;
-      currentPrice = price;
-      document.getElementById('selected-name').innerText = name;
-      document.getElementById('selected-price').innerText = price;
-    }
-
-    function submitOrder() {
-      let user = document.getElementById('username').value.trim();
-      if (!user) {
-        alert('Пожалуйста, укажите ваш @username!');
-        return;
-      }
-      if (!user.startsWith('@')) user = '@' + user;
-
-      const admin = 'StarkVAdmin';
-      const text = `Здравствуйте! Хочу оформить заказ в TgStark:\n\n📦 Товар: ${currentItem}\n💰 Сумма: ${currentPrice}\n👤 Получатель: ${user}`;
-      const url = `https://t.me{admin}?text=${encodeURIComponent(text)}`;
-
-      if (tg && tg.openTelegramLink) {
-        tg.openTelegramLink(url);
-      } else {
-        window.open(url, '_blank');
-      }
-    }
-  </script>
-</body>
-</html>
+      <div class="label">Электронная почта (Email):</div>
+      <div id="slot-prof-email" style="margin-bottom: 10px;"></div>
