@@ -231,6 +231,11 @@ function submitOrder() {
   const encodedText = encodeURIComponent(text);
 const tgAppLink = `tg://resolve?domain=StarkVAdmin&text=${encodedText}`;
 const webLink = 'https://' + 't.me/StarkVAdmin?text=' + encodedText;
+  window.location.href = tgAppLink;
+  setTimeout(() => {
+    window.open(webLink, '_blank');
+  }, 500);
+}
 
 
 
