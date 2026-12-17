@@ -204,6 +204,7 @@ function submitOrder() {
   const finalPrice = discountPercent > 0 ? Math.round(basePrice * (1 - discountPercent / 100)) : basePrice;
   let text = 'Здравствуйте! Хочу оформить заказ в TgStark:\n\n📦 Товар: ' + currentItem + '\n💰 Сумма: ' + finalPrice + ' ₽\n👤 Получатель: ' + user;
   if (activePromoName) text += '\n🎟 Промокод: ' + activePromoName;
-  const link = 'https://' + 't.me/' + 'StarkVAdmin?text=' + encodeURIComponent(text);
-  window.location.href = link;
+  const encodedText = encodeURIComponent(text);
+const tgAppLink = `tg://resolve?domain=StarkVAdmin&text=${encodedText}`;
+const webLink = `https://t.me{encodedText}`;
 }
