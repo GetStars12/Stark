@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>TgStark — Магазин Telegram Stars и Premium</title>
+  <script src="https://telegram.org"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+    body { background-color: #09090b; color: #ffffff; min-height: 100vh; padding: 16px; padding-bottom: 90px; }
+    .header { text-align: center; margin-bottom: 20px; padding-top: 8px; }
+    .brand { font-size: 28px; font-weight: 800; letter-spacing: 3px; background: linear-gradient(90deg, #f43f5e, #ec4899, #8b5cf6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .subtitle { font-size: 13px; color: #a1a1aa; margin-top: 4px; }
+    
+    .input-card { background: #18181b; border: 1px solid #27272a; border-radius: 16px; padding: 14px; margin-bottom: 18px; }
+    .input-label { font-size: 13px; color: #a1a1aa; margin-bottom: 8px; display: block; }
+    .input-field { width: 100%; background: #09090b; border: 1px solid #3f3f46; border-radius: 12px; padding: 12px 14px; color: #fff; font-size: 16px; outline: none; transition: border 0.2s; }
+    .input-field:focus { border-color: #ec4899; }
+
+    .tabs { display: flex; background: #18181b; border-radius: 14px; padding: 4px; margin-bottom: 18px; border: 1px solid #27272a; }
+    .tab { flex: 1; text-align: center; padding: 10px; font-size: 14px; font-weight: 600; border-radius: 10px; cursor: pointer; color: #a1a1aa; transition: 0.2s; }
+    .tab.active { background: linear-gradient(90deg, #ec4899, #8b5cf6); color: #fff; }
+
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .card { background: #18181b; border: 2px solid #27272a; border-radius: 16px; padding: 16px 12px; text-align: center; cursor: pointer; transition: 0.2s; position: relative; }
+    .card.selected { border-color: #ec4899; background: rgba(236, 72, 153, 0.1); }
+    .card-icon { font-size: 26px; margin-bottom: 6px; }
+    .card-title { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+    .card-price { font-size: 15px; font-weight: 600; color: #fbbf24; }
+    .badge { position: absolute; top: -8px; right: 10px; background: #f43f5e; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 10px; }
+
+    .hidden { display: none; }
+
+    .bottom-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #18181b; border-top: 1px solid #27272a; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; }
+    .total-info { display: flex; flex-direction: column; }
+    .total-label { font-size: 12px; color: #a1a1aa; }
+    .total-price { font-size: 18px; font-weight: 800; color: #fff; }
+    .buy-btn { background: linear-gradient(90deg, #ec4899, #8b5cf6); color: #fff; border: none; border-radius: 14px; padding: 14px 24px; font-size: 16px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 15px rgba(236, 72, 153, 0.4); }
+    .buy-btn:active { transform: scale(0.97); }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="brand">STARK</div>
+    <div class="subtitle">Официальное пополнение Telegram Stars и Premium</div>
+  </div>
+
+  <div class="input-card">
+    <label class="input-label">Введите ваш @username получателя:</label>
+    <input type="text" id="username" class="input-field" placeholder="@username" />
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('stars', this)">⭐️ Telegram Stars</div>
+    <div class="tab" onclick="switchTab('premium', this)">💎 Premium</div>
+  </div>
+
+  <!-- Сетка Stars -->
+  <div id="stars-section" class="grid">
+    <div class="card selected" onclick="selectItem(this, '50 Stars', '85 ₽')">
+      <div class="card-icon">⭐️</div>
+      <div class="card-title">50 Stars</div>
+      <div class="card-price">85 ₽</div>
+    </div>
+    <div class="card" onclick="selectItem(this, '75 Stars', '128 ₽')">
+      <div class="card-icon">⭐️</div>
+      <div class="card-title">75 Stars</div>
+      <div class="card-price">128 ₽</div>
+    </div>
+    <div class="card" onclick="selectItem(this, '100 Stars', '170 ₽')">
+      <div class="badge">ХИТ</div>
+      <div class="card-icon">⭐️</div>
+      <div class="card-title">100 Stars</div>
+      <div class="card-price">170 ₽</div>
+    </div>
+    <div class="card" onclick="selectItem(this, '250 Stars', '425 ₽')">
+      <div class="card-icon">🌟</div>
+      <div class="card-title">250 Stars</div>
+      <div class="card-price">425 ₽</div>
+    </div>
+    <div class="card" onclick="selectItem(this, '500 Stars', '850 ₽')">
+      <div class="card-icon">🌟</div>
+      <div class="card-title">500 Stars</div>
+      <div class="card-price">850 ₽</div>
+    </div>
+    <div class="card" onclick="selectItem(this, '1000 Stars', '1 700 ₽')">
+      <div class="badge">ВЫГОДНО</div>
+      <div class="card-icon">💫</div>
+      <div class="card-title">1 000 Stars</div>
+      <div class="card-price">1 700 ₽</div>
+    </div>
+  </div>
+
+  <!-- Сетка Premium -->
+  <div id="premium-section" class="grid hidden">
+    <div class="card" onclick="selectItem(this, 'Telegram Premium (1 мес.)', '299 ₽')">
+      <div class="card-icon">💎</div>
+      <div class="card-title">1 месяц</div>
+      <div class="card-price">299 ₽</div>
+    </div>
+    <div class="card" onclick="selectItem(this, 'Telegram Premium (3 мес.)', '849 ₽')">
+      <div class="card-icon">💎</div>
+      <div class="card-title">3 месяца</div>
+      <div class="card-price">849 ₽</div>
+    </div>
+    <div class="card" onclick="selectItem(this, 'Telegram Premium (6 мес.)', '1 490 ₽')">
+      <div class="badge">ПОПУЛЯРНО</div>
+      <div class="card-icon">👑</div>
+      <div class="card-title">6 месяцев</div>
+      <div class="card-price">1 490 ₽</div>
+    </div>
+    <div class="card" onclick="selectItem(this, 'Telegram Premium (12 мес.)', '2 690 ₽')">
+      <div class="badge">-25%</div>
+      <div class="card-icon">👑</div>
+      <div class="card-title">12 месяцев</div>
+      <div class="card-price">2 690 ₽</div>
+    </div>
+  </div>
+
+  <div class="bottom-bar">
+    <div class="total-info">
+      <span class="total-label" id="selected-name">50 Stars</span>
+      <span class="total-price" id="selected-price">85 ₽</span>
+    </div>
+    <button class="buy-btn" onclick="submitOrder()">Купить</button>
+  </div>
+
+  <script>
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.expand();
+      if (tg.initDataUnsafe?.user?.username) {
+        document.getElementById('username').value = '@' + tg.initDataUnsafe.user.username;
+      }
+    }
+
+    let currentItem = '50 Stars';
+    let currentPrice = '85 ₽';
+
+    function switchTab(type, el) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      el.classList.add('active');
+      if (type === 'stars') {
+        document.getElementById('stars-section').classList.remove('hidden');
+        document.getElementById('premium-section').classList.add('hidden');
+        selectItem(document.querySelector('#stars-section .card'), '50 Stars', '85 ₽');
+      } else {
+        document.getElementById('stars-section').classList.add('hidden');
+        document.getElementById('premium-section').classList.remove('hidden');
+        selectItem(document.querySelector('#premium-section .card'), 'Telegram Premium (1 мес.)', '299 ₽');
+      }
+    }
+
+    function selectItem(card, name, price) {
+      document.querySelectorAll('.card').forEach(c => c.classList.remove('selected'));
+      card.classList.add('selected');
+      currentItem = name;
+      currentPrice = price;
+      document.getElementById('selected-name').innerText = name;
+      document.getElementById('selected-price').innerText = price;
+    }
+
+    function submitOrder() {
+      let user = document.getElementById('username').value.trim();
+      if (!user) {
+        alert('Пожалуйста, укажите ваш @username!');
+        return;
+      }
+      if (!user.startsWith('@')) user = '@' + user;
+
+      const admin = 'StarkVAdmin';
+      const text = `Здравствуйте! Хочу оформить заказ в TgStark:\n\n📦 Товар: ${currentItem}\n💰 Сумма: ${currentPrice}\n👤 Получатель: ${user}`;
+      const url = `https://t.me{admin}?text=${encodeURIComponent(text)}`;
+
+      if (tg && tg.openTelegramLink) {
+        tg.openTelegramLink(url);
+      } else {
+        window.open(url, '_blank');
+      }
+    }
+  </script>
+</body>
+</html>
