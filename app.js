@@ -78,11 +78,8 @@ function switchCategory(type, el) {
     void premSec.offsetWidth;
     premSec.classList.add('animate-tab');
         selectItem(document.querySelector('#premium-section .card'), 'Telegram Premium 1 мес.', 359);
-
   }
 }
-
-
 function selectItem(card, name, price) {
       document.querySelectorAll('.card').forEach(c => c.classList.remove('selected'));
 
@@ -368,5 +365,4 @@ function submitCartOrder() {
   setTimeout(() => {
     window.open(webLink, '_blank');
   }, 500);
-}
 }
