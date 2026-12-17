@@ -77,13 +77,14 @@ function switchCategory(type, el) {
     premSec.classList.remove('hidden');
     void premSec.offsetWidth;
     premSec.classList.add('animate-tab');
-    selectItem(document.querySelector('#premium-section .card'), 'Telegram Premium', 299);
+        selectItem(document.querySelector('#premium-section .card'), 'Telegram Premium 1 мес.', 359);
+
   }
 }
 
 
 function selectItem(card, name, price) {
-  document.querySelectorAll('.card').forEach(c => c.classList.remove('selected'));
+    if (card) card.classList.add('selected');
   card.classList.add('selected');
   currentItem = name;
   basePrice = price;
