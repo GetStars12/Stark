@@ -46,6 +46,26 @@
     .nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #71717a; font-size: 11px; font-weight: 600; cursor: pointer; gap: 4px; }
     .nav-item.active { color: #ec4899; }
     .nav-icon { font-size: 20px; }
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .animate-tab {
+      animation: fadeSlideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    button, .card, .tab, .nav-item, .btn, .buy-btn {
+      transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.2s ease;
+    }
+    button:active, .card:active, .tab:active, .nav-item:active, .btn:active, .buy-btn:active {
+      transform: scale(0.95);
+      opacity: 0.85;
+    }
   </style>
 </head>
 <body>
