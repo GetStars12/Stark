@@ -206,18 +206,11 @@ function submitOrder() {
   if (activePromoName) text += '\n🎟 Промокод: ' + activePromoName;
   const encodedText = encodeURIComponent(text);
 const tgAppLink = `tg://resolve?domain=StarkVAdmin&text=${encodedText}`;
-const webLink = `https://t.me{encodedText}`;
-}
-function showScreen(screenId) {
-  document.querySelectorAll('.screen').forEach(el => {
-    el.style.display = 'none';
-    el.classList.remove('animate-tab');
-  });
+const webLink = 'https://' + 't.me/StarkVAdmin?text=' + encodedText;
 
-  const target = document.getElementById(screenId);
-  if (target) {
-    target.style.display = 'block';
-    void target.offsetWidth;
-    target.classList.add('animate-tab');
-  }
-}
+
+
+window.location.href = tgAppLink;
+setTimeout(() => {
+    window.open(webLink, '_blank');
+}, 500);
