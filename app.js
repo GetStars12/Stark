@@ -92,18 +92,26 @@ function selectItem(card, name, price) {
 }
 
 function updateTotalDisplay() {
-  document.getElementById('selected-name').innerText = currentItem;
+function updateTotalDisplay() {
+  const nameEl = document.getElementById('selected-name');
   const oldPriceEl = document.getElementById('old-price');
   const finalPriceEl = document.getElementById('selected-price');
+
+  if (nameEl) nameEl.innerText = currentItem;
+
   if (discountPercent > 0) {
     const discounted = Math.round(basePrice * (1 - discountPercent / 100));
-    oldPriceEl.innerText = basePrice + ' ₽';
-    oldPriceEl.classList.remove('hidden');
-    finalPriceEl.innerText = discounted + ' ₽';
+    if (oldPriceEl) {
+      oldPriceEl.innerText = basePrice + ' ₽';
+      oldPriceEl.classList.remove('hidden');
+    }
+    if (finalPriceEl) finalPriceEl.innerText = discounted + ' ₽';
   } else {
-    oldPriceEl.classList.add('hidden');
-    finalPriceEl.innerText = basePrice + ' ₽';
+    if (oldPriceEl) oldPriceEl.classList.add('hidden');
+    if (finalPriceEl) finalPriceEl.innerText = basePrice + ' ₽';
   }
+}
+
 
 function applyPromo() {
   const code = document.getElementById('promo-input').value.trim().toLowerCase();
