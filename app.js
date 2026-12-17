@@ -92,7 +92,6 @@ function selectItem(card, name, price) {
 }
 
 function updateTotalDisplay() {
-function updateTotalDisplay() {
   const nameEl = document.getElementById('selected-name');
   const oldPriceEl = document.getElementById('old-price');
   const finalPriceEl = document.getElementById('selected-price');
