@@ -37,7 +37,7 @@ function switchPage(page, el) {
   document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
   el.classList.add('active');
 
-  ['page-shop', 'page-promo', 'page-profile'].forEach(id => {
+  ['page-shop', 'page-cart', 'page-promo', 'page-profile'].forEach(id => {
     const p = document.getElementById(id);
     p.classList.add('hidden');
     p.classList.remove('animate-tab');
@@ -50,10 +50,12 @@ function switchPage(page, el) {
   void target.offsetWidth;
   target.classList.add('animate-tab');
 
+  if (page === 'cart') renderCart();
   if (page === 'shop') {
     document.getElementById('checkout-bar').classList.remove('hidden');
   }
 }
+
 
 function switchCategory(type, el) {
   document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
@@ -236,6 +238,123 @@ function submitOrder() {
   const encodedText = encodeURIComponent(text);
 const tgAppLink = `tg://resolve?domain=StarkVAdmin&text=${encodedText}`;
 const webLink = 'https://' + 't.me/StarkVAdmin?text=' + encodedText;
+  window.location.href = tgAppLink;
+  setTimeout(() => {
+    window.open(webLink, '_blank');
+  }, 500);
+}
+let cart = JSON.parse(localStorage.getItem('tgstark_cart') || '[]');
+updateCartBadge();
+
+function saveCart() {
+  localStorage.setItem('tgstark_cart', JSON.stringify(cart));
+  updateCartBadge();
+}
+
+function updateCartBadge() {
+  const badge = document.getElementById('cart-badge');
+  if (badge) {
+    const totalCount = cart.reduce((sum, item) => sum + item.qty, 0);
+    badge.innerText = totalCount;
+  }
+}
+
+function addToCart() {
+  const existing = cart.find(item => item.name === currentItem);
+  if (existing) {
+    existing.qty += 1;
+  } else {
+    cart.push({ name: currentItem, price: basePrice, qty: 1 });
+  }
+  saveCart();
+  const btn = document.querySelector('.buy-btn');
+  if (btn) {
+    const oldText = btn.innerText;
+    btn.innerText = 'Добавлено ✓';
+    setTimeout(() => btn.innerText = oldText, 800);
+  }
+}
+
+function changeQty(index, delta) {
+  cart[index].qty += delta;
+  if (cart[index].qty <= 0) {
+    cart.splice(index, 1);
+  }
+  saveCart();
+  renderCart();
+}
+
+function clearCart() {
+  cart = [];
+  saveCart();
+  renderCart();
+}
+
+function renderCart() {
+  const listEl = document.getElementById('cart-items-list');
+  const emptyEl = document.getElementById('cart-empty-msg');
+  const summaryEl = document.getElementById('cart-summary');
+  const totalEl = document.getElementById('cart-total-price');
+  if (!listEl) return;
+
+  listEl.innerHTML = '';
+  if (cart.length === 0) {
+    emptyEl.classList.remove('hidden');
+    summaryEl.classList.add('hidden');
+    return;
+  }
+
+  emptyEl.classList.add('hidden');
+  summaryEl.classList.remove('hidden');
+
+  let rawTotal = 0;
+  cart.forEach((item, idx) => {
+    rawTotal += item.price * item.qty;
+    const row = document.createElement('div');
+    row.style.cssText = 'display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid #27272a;';
+    row.innerHTML = `
+      <div>
+        <div style="font-weight:600; font-size:14px;">${item.name}</div>
+        <div style="color:#a1a1aa; font-size:12px;">${item.price} ₽ × ${item.qty} шт. = ${item.price * item.qty} ₽</div>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <button type="button" onclick="changeQty(${idx}, -1)" style="width:28px; height:28px; border-radius:8px; border:none; background:#27272a; color:#fff; font-weight:700;">−</button>
+        <span style="min-width:18px; text-align:center; font-weight:700;">${item.qty}</span>
+        <button type="button" onclick="changeQty(${idx}, 1)" style="width:28px; height:28px; border-radius:8px; border:none; background:#ec4899; color:#fff; font-weight:700;">+</button>
+      </div>
+    `;
+    listEl.appendChild(row);
+  });
+
+  const finalTotal = discountPercent > 0 ? Math.round(rawTotal * (1 - discountPercent / 100)) : rawTotal;
+  totalEl.innerText = finalTotal + ' ₽' + (discountPercent > 0 ? ` (скидка ${discountPercent}%)` : '');
+}
+
+function submitCartOrder() {
+  if (cart.length === 0) return;
+  let user = document.getElementById('username').value.trim();
+  if (!user) {
+    alert('Пожалуйста, укажите ваш @username получателя во вкладке Магазин!');
+    return;
+  }
+  if (!user.startsWith('@')) user = '@' + user;
+
+  let rawTotal = 0;
+  let itemsText = '';
+  cart.forEach((item, i) => {
+    const sum = item.price * item.qty;
+    rawTotal += sum;
+    itemsText += `${i + 1}. ${item.name} — ${item.qty} шт. (${sum} ₽)\n`;
+  });
+
+  const finalPrice = discountPercent > 0 ? Math.round(rawTotal * (1 - discountPercent / 100)) : rawTotal;
+  let text = `Здравствуйте! Хочу оформить заказ в TgStark:\n\n📦 Товары:\n${itemsText}\n💰 Итого: ${finalPrice} ₽\n👤 Получатель: ${user}`;
+  if (activePromoName) text += `\n🎟 Промокод: ${activePromoName}`;
+
+  const encodedText = encodeURIComponent(text);
+  const tgAppLink = `tg://resolve?domain=StarkVAdmin&text=${encodedText}`;
+  const webLink = 'https://' + 't.me/StarkVAdmin?text=' + encodedText;
+
   window.location.href = tgAppLink;
   setTimeout(() => {
     window.open(webLink, '_blank');
