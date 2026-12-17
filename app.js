@@ -152,25 +152,31 @@ function resetAuth() {
 }
 
 function checkAuthState() {
-  const userData = JSON.parse(localStorage.getItem('tgstark_user') || '{}');
-  if (userData.loggedIn) {
-    document.getElementById('auth-screen').classList.add('hidden');
-    document.getElementById('profile-screen').classList.remove('hidden');
-    document.getElementById('prof-phone').value = userData.phone || '';
-    document.getElementById('prof-nick').value = userData.nick || '';
-    document.getElementById('prof-email').value = userData.email || '';
-    document.getElementById('prof-bday').value = userData.bday || '';
-    if (userData.avatar) {
-      const img = document.createElement('img');
-      img.src = userData.avatar;
-      const preview = document.getElementById('avatar-preview');
-      preview.innerHTML = '';
-      preview.appendChild(img);
+  try {
+    const userData = JSON.parse(localStorage.getItem('tgstark_user') || '{}');
+    if (userData && userData.loggedIn) {
+      document.getElementById('auth-screen').classList.add('hidden');
+      document.getElementById('profile-screen').classList.remove('hidden');
+      document.getElementById('prof-phone').value = userData.phone || '';
+      document.getElementById('prof-nick').value = userData.nick || '';
+      document.getElementById('prof-email').value = userData.email || '';
+      document.getElementById('prof-bday').value = userData.bday || '';
+      if (userData.avatar) {
+        const img = document.createElement('img');
+        img.src = userData.avatar;
+        const preview = document.getElementById('avatar-preview');
+        preview.innerHTML = '';
+        preview.appendChild(img);
+      }
+      if (userData.nick && !document.getElementById('username').value) {
+        document.getElementById('username').value = userData.nick;
+      }
+    } else {
+      document.getElementById('auth-screen').classList.remove('hidden');
+      document.getElementById('profile-screen').classList.add('hidden');
     }
-    if (userData.nick && !document.getElementById('username').value) document.getElementById('username').value = userData.nick;
-  } else {
-    document.getElementById('auth-screen').classList.remove('hidden');
-    document.getElementById('profile-screen').classList.add('hidden');
+  } catch (e) {
+    localStorage.removeItem('tgstark_user');
   }
 }
 
