@@ -36,27 +36,49 @@ checkAuthState();
 function switchPage(page, el) {
   document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
   el.classList.add('active');
-  document.getElementById('page-shop').classList.add('hidden');
-  document.getElementById('page-promo').classList.add('hidden');
-  document.getElementById('page-profile').classList.add('hidden');
+
+  ['page-shop', 'page-promo', 'page-profile'].forEach(id => {
+    const p = document.getElementById(id);
+    p.classList.add('hidden');
+    p.classList.remove('animate-tab');
+  });
+
   document.getElementById('checkout-bar').classList.add('hidden');
-  document.getElementById('page-' + page).classList.remove('hidden');
-  if (page === 'shop') document.getElementById('checkout-bar').classList.remove('hidden');
+
+  const target = document.getElementById('page-' + page);
+  target.classList.remove('hidden');
+  void target.offsetWidth;
+  target.classList.add('animate-tab');
+
+  if (page === 'shop') {
+    document.getElementById('checkout-bar').classList.remove('hidden');
+  }
 }
 
 function switchCategory(type, el) {
   document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
   el.classList.add('active');
+
+  const starsSec = document.getElementById('stars-section');
+  const premSec = document.getElementById('premium-section');
+  starsSec.classList.remove('animate-tab');
+  premSec.classList.remove('animate-tab');
+
   if (type === 'stars') {
-    document.getElementById('stars-section').classList.remove('hidden');
-    document.getElementById('premium-section').classList.add('hidden');
+    starsSec.classList.remove('hidden');
+    premSec.classList.add('hidden');
+    void starsSec.offsetWidth;
+    starsSec.classList.add('animate-tab');
     selectItem(document.querySelector('#stars-section .card'), '50 Stars', 85);
   } else {
-    document.getElementById('stars-section').classList.add('hidden');
-    document.getElementById('premium-section').classList.remove('hidden');
-    selectItem(document.querySelector('#premium-section .card'), 'Telegram Premium (1 мес.)', 359);
+    starsSec.classList.add('hidden');
+    premSec.classList.remove('hidden');
+    void premSec.offsetWidth;
+    premSec.classList.add('animate-tab');
+    selectItem(document.querySelector('#premium-section .card'), 'Telegram Premium', 299);
   }
 }
+
 
 function selectItem(card, name, price) {
   document.querySelectorAll('.card').forEach(c => c.classList.remove('selected'));
