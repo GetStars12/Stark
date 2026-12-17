@@ -145,18 +145,43 @@
     </div>
   </div>
 
+  <!-- Экран Корзины -->
+  <div id="page-cart" class="hidden">
+    <div class="box">
+      <div style="font-size: 17px; font-weight: 700; margin-bottom: 12px;">🛒 Ваша корзина</div>
+      <div id="cart-items-list" style="margin-bottom: 12px;"></div>
+      <div id="cart-empty-msg" style="color: #a1a1aa; font-size: 14px; text-align: center; padding: 20px 0;">
+        Корзина пока пуста. Выберите товары в магазине!
+      </div>
+      <div id="cart-summary" class="hidden" style="border-top: 1px solid #27272a; padding-top: 12px;">
+        <div style="display: flex; justify-content: space-between; font-size: 16px; font-weight: 700; margin-bottom: 12px;">
+          <span>Итого к оплате:</span>
+          <span id="cart-total-price">0 ₽</span>
+        </div>
+        <button class="btn" onclick="submitCartOrder()">Оформить весь заказ</button>
+        <button class="btn btn-secondary" onclick="clearCart()" style="margin-top: 8px;">Очистить корзину</button>
+      </div>
+    </div>
+  </div>
+
   <div class="checkout-bar" id="checkout-bar">
     <div class="total-info">
       <span class="total-label" id="selected-name">50 Stars</span>
-      <div><span class="old-price hidden" id="old-price"></span><span class="total-price" id="selected-price">85 ₽</span></div>
+      <div>
+        <span class="old-price hidden" id="old-price"></span>
+        <span class="total-price" id="selected-price">85 ₽</span>
+      </div>
     </div>
-    <button class="buy-btn" onclick="submitOrder()">Купить</button>
+    <button class="buy-btn" onclick="addToCart()">+ В корзину</button>
   </div>
-
   <div class="nav-bar">
     <div class="nav-item active" onclick="switchPage('shop', this)">
       <span class="nav-icon">🛍</span>
       <span>Магазин</span>
+    </div>
+    <div class="nav-item" onclick="switchPage('cart', this)">
+      <span class="nav-icon">🛒 <span id="cart-badge" style="font-size: 12px; background: #ec4899; color: #fff; padding: 1px 6px; border-radius: 10px;">0</span></span>
+      <span>Корзина</span>
     </div>
     <div class="nav-item" onclick="switchPage('promo', this)">
       <span class="nav-icon">🎟</span>
@@ -167,6 +192,8 @@
       <span>Профиль</span>
     </div>
   </div>
-<script src="app.js?v=3"></script>
+
+  <script src="app.js?v=3"></script>
 </body>
 </html>
+
