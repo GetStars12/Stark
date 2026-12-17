@@ -128,16 +128,6 @@ function applyPromo() {
   updateTotalDisplay();
 }
 
-function submitOrder() {
-  let user = document.getElementById('username').value.trim();
-  if (!user) { alert('Пожалуйста, укажите ваш @username получателя!'); return; }
-  if (!user.startsWith('@')) user = '@' + user;
-  const finalPrice = discountPercent > 0 ? Math.round(basePrice * (1 - discountPercent / 100)) : basePrice;
-  let text = 'Здравствуйте! Хочу оформить заказ в TgStark:\n\n📦 Товар: ' + currentItem + '\n💰 Сумма: ' + finalPrice + ' ₽\n👤 Получатель: ' + user;
-  if (activePromoName) text += '\n🎟 Промокод: ' + activePromoName;
-  window.location.href = 'tg://resolve?domain=StarkVAdmin&text=' + encodeURIComponent(text);
-}
-
 function sendSmsCode() {
   const phone = document.getElementById('login-phone').value.trim();
   if (phone.length < 10) { alert('Введите корректный номер телефона!'); return; }
