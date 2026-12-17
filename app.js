@@ -197,3 +197,13 @@ function logout() {
   resetAuth();
   checkAuthState();
 }
+function submitOrder() {
+  let user = document.getElementById('username').value.trim();
+  if (!user) { alert('Пожалуйста, укажите ваш @username получателя!'); return; }
+  if (!user.startsWith('@')) user = '@' + user;
+  const finalPrice = discountPercent > 0 ? Math.round(basePrice * (1 - discountPercent / 100)) : basePrice;
+  let text = 'Здравствуйте! Хочу оформить заказ в TgStark:\n\n📦 Товар: ' + currentItem + '\n💰 Сумма: ' + finalPrice + ' ₽\n👤 Получатель: ' + user;
+  if (activePromoName) text += '\n🎟 Промокод: ' + activePromoName;
+  const link = 'https://' + 't.me/' + 'StarkVAdmin?text=' + encodeURIComponent(text);
+  window.location.href = link;
+}
