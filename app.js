@@ -354,6 +354,9 @@ function submitCartOrder() {
   });
 
   const finalPrice = discountPercent > 0 ? Math.round(rawTotal * (1 - discountPercent / 100)) : rawTotal;
+    const shortItems = cart.map(item => `${item.name} (${item.qty} шт.)`).join(', ');
+  saveOrderToHistory(shortItems, finalPrice, user);
+
   let text = `Здравствуйте! Хочу оформить заказ в TgStark:\n\n📦 Товары:\n${itemsText}\n💰 Итого: ${finalPrice} ₽\n👤 Получатель: ${user}`;
   if (activePromoName) text += `\n🎟 Промокод: ${activePromoName}`;
 
@@ -365,4 +368,66 @@ function submitCartOrder() {
   setTimeout(() => {
     window.open(webLink, '_blank');
   }, 500);
+}
+// === ПАДАЮЩИЙ СНЕГ ===
+function createSnow() {
+  const flakes = ['❄️', '❅', '•'];
+  for (let i = 0; i < 18; i++) {
+    const el = document.createElement('div');
+    el.className = 'snowflake';
+    el.innerText = flakes[i % flakes.length];
+    el.style.left = Math.random() * 100 + 'vw';
+    el.style.animationDuration = (5 + Math.random() * 7) + 's';
+    el.style.animationDelay = (Math.random() * 5) + 's';
+    el.style.fontSize = (10 + Math.random() * 10) + 'px';
+    document.body.appendChild(el);
+  }
+}
+createSnow();
+
+// === ИСТОРИЯ ЗАКАЗОВ ===
+let orderHistory = JSON.parse(localStorage.getItem('tgstark_orders') || '[]');
+renderOrderHistory();
+
+function saveOrderToHistory(itemsSummary, totalRub, recipient) {
+  const now = new Date();
+  const dateStr = now.toLocaleDateString('ru-RU') + ' в ' + now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+  orderHistory.unshift({
+    date: dateStr,
+    items: itemsSummary,
+    total: totalRub,
+    user: recipient
+  });
+  localStorage.setItem('tgstark_orders', JSON.stringify(orderHistory));
+  renderOrderHistory();
+}
+
+function clearOrderHistory() {
+  if (!confirm('Очистить историю ваших заказов?')) return;
+  orderHistory = [];
+  localStorage.setItem('tgstark_orders', '[]');
+  renderOrderHistory();
+}
+
+function renderOrderHistory() {
+  const container = document.getElementById('order-history-list');
+  if (!container) return;
+  container.innerHTML = '';
+  if (orderHistory.length === 0) {
+    container.innerHTML = '<div style="color: #a1a1aa; font-size: 13px; text-align: center; padding: 14px 0;">У вас пока нет оформленных заказов 🎁</div>';
+    return;
+  }
+  orderHistory.forEach(ord => {
+    const card = document.createElement('div');
+    card.style.cssText = 'background: rgba(9, 9, 11, 0.6); border: 1px solid #27272a; border-radius: 12px; padding: 10px 12px; margin-bottom: 8px;';
+    card.innerHTML = `
+      <div style="display: flex; justify-content: space-between; font-size: 11px; color: #a1a1aa; margin-bottom: 4px;">
+        <span>📅 ${ord.date}</span>
+        <span style="color: #fbbf24; font-weight: 700;">${ord.total} ₽</span>
+      </div>
+      <div style="font-size: 13px; font-weight: 600; color: #fff; margin-bottom: 3px;">${ord.items}</div>
+      <div style="font-size: 12px; color: #ec4899;">Получатель: ${ord.user}</div>
+    `;
+    container.appendChild(card);
+  });
 }
