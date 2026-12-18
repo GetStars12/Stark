@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>TgStark — Магазин Telegram Stars и Premium</title>
-    <script src="https://telegram.org"></script>
+  
 
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
@@ -351,7 +351,7 @@
     </div>
     </div>
 
-  <script src="app.js?v=6"></script>
+  <script src="app.js?v=8"></script>
 
   <script>
     const btnMusic = document.getElementById('music-toggle');
@@ -407,12 +407,11 @@
     }
 
     btnMusic.addEventListener('click', toggleMusic);
-     window.addEventListener('load', () => {
+
       setTimeout(() => {
         const loader = document.getElementById('stark-loader');
         if (loader) loader.classList.add('loader-done');
       }, 1600);
-    });
  </script>
 </body>
 </html>
