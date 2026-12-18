@@ -621,17 +621,21 @@ body.light-theme .success-details { background: #f4f4f5; }
   </div>
 
   <div id="page-profile" class="hidden">
-        <div id="auth-screen" class="box" style="text-align: center; padding: 24px 16px;">
-    <div style="font-size: 18px; font-weight: 700; margin-bottom: 8px;">Вход в профиль STARK</div>
-    <div style="font-size: 13px; color: #a1a1aa; margin-bottom: 18px;">
-      Откройте магазин внутри Telegram — ваш профиль, аватар и @username подключатся автоматически.
+      <div id="auth-screen" class="box">
+      <div style="font-size: 17px; font-weight: 700; margin-bottom: 12px; text-align: center;">Вход в аккаунт TgStark</div>
+      <div id="step-email">
+        <div class="label">Электронная почта (Email):</div>
+        <div id="slot-login-email"></div>
+        <button class="btn" onclick="sendEmailCode()">Получить код на почту</button>
+      </div>
+      <div id="step-code" class="hidden">
+        <div class="label">Введите 4-значный код подтверждения:</div>
+        <div id="slot-login-code"></div>
+        <button class="btn" onclick="verifyEmailCode()">Подтвердить и войти</button>
+        <button class="btn btn-secondary" style="margin-top: 8px;" onclick="resetAuth()">Изменить почту</button>
+      </div>
     </div>
 
-    <a href="https://t.me/Stark_Admin_bot" target="_blank"
-       style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 14px; border-radius: 14px; background: linear-gradient(135deg, #2AABEE, #229ED9); color: #fff; font-weight: 600; font-size: 15px; text-decoration: none; box-sizing: border-box;">
-      ✈️ Войти через @Stark_Admin_Bot
-    </a>
-  </div>
 
 
 
@@ -781,7 +785,7 @@ body.light-theme .success-details { background: #f4f4f5; }
       </div>
     </div>
 
-  <script src="app.js?v=9"></script>
+  <script src="app.js?v=10"></script>
 
   <script>
     const btnMusic = document.getElementById('music-toggle');
@@ -1035,56 +1039,6 @@ function showSuccessScreen(itemName, username, price) {
 function closeSuccessScreen() {
   document.getElementById('successOverlay').classList.remove('active');
 }
-// === АВТОРИЗАЦИЯ ЧЕРЕЗ TELEGRAM ===
-function applyTelegramUser(user) {
-  if (!user) return;
-  localStorage.setItem('stark_tg_user', JSON.stringify(user));
-  const legacyUser = JSON.parse(localStorage.getItem('tgstark_user') || '{}');
-  legacyUser.loggedIn = true;
-  if (user.username) legacyUser.nick = '@' + user.username;
-  localStorage.setItem('tgstark_user', JSON.stringify(legacyUser));
-
-  const authScreen = document.getElementById('auth-screen');
-  const profileScreen = document.getElementById('profile-screen');
-  if (authScreen) authScreen.classList.add('hidden');
-  if (profileScreen) profileScreen.classList.remove('hidden');
-
-  const fullName = [user.first_name, user.last_name].filter(Boolean).join(' ');
-  const username = user.username ? '@' + user.username : fullName;
-
-  document.querySelectorAll('#profile-screen input').forEach((inp, idx) => {
-    if (idx === 0 && !inp.value) inp.value = username;
-  });
-
-  const shopUserInput = document.querySelector('#slot-username input');
-  if (shopUserInput && user.username && !shopUserInput.value) {
-    shopUserInput.value = '@' + user.username;
-  }
-
-  const avatarEl = document.getElementById('avatar');
-  if (avatarEl && user.photo_url) {
-    avatarEl.innerHTML = `<img src="${user.photo_url}" alt="avatar">`;
-  }
-}
-
-window.onTelegramAuth = function(user) {
-  applyTelegramUser(user);
-};
-
-(function initTelegramAuth() {
-  const tgUser = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user;
-  if (tgUser) {
-    applyTelegramUser(tgUser);
-    return;
-  }
-  const savedUser = localStorage.getItem('stark_tg_user');
-  if (savedUser) {
-    try {
-      applyTelegramUser(JSON.parse(savedUser));
-    } catch (e) {}
-  }
-})();
-
 
  </script>
   <div id="successOverlay" class="success-overlay">
