@@ -490,78 +490,8 @@
       setTimeout(() => {
         const loader = document.getElementById('stark-loader');
         if (loader) loader.classList.add('loader-done');
-      }, 1600);      // Логика отзывов в профиле
-      document.addEventListener('DOMContentLoaded', () => {
-        const reviewForm = document.getElementById('reviewForm');
-        const reviewText = document.getElementById('reviewText');
-        const reviewsList = document.getElementById('reviewsList');
-        const stars = document.querySelectorAll('#ratingSelect .star');
-
-        if (!reviewForm || !reviewsList) return;
-
-        let selectedRating = 5;
-
-        stars.forEach(star => {
-          star.addEventListener('click', () => {
-            selectedRating = Number(star.dataset.val);
-            stars.forEach(s => {
-              s.classList.toggle('active', Number(s.dataset.val) <= selectedRating);
-            });
-          });
-        });
-
-        function getAuthorName() {
-          const savedUser = JSON.parse(localStorage.getItem('stark_user') || '{}');
-          if (savedUser.nickname) return savedUser.nickname;
-          const tgUser = window.Telegram?.WebApp?.initDataUnsafe?.user;
-          if (tgUser?.username) return `@${tgUser.username}`;
-          return tgUser?.first_name || 'Покупатель STARK';
-        }
-
-        const defaultReviews = [
-          {
-            author: '@maks_dev',
-            rating: 5,
-            text: 'Брал 500 Stars, пришли буквально за 40 секунд. Всё чётко!',
-            date: 'Сегодня'
-          },
-          {
-            author: '@alina_k',
-            rating: 5,
-            text: 'Оформила Telegram Premium на год, всё активировалось сразу после оплаты.',
-            date: 'Вчера'
-          }
-        ];
-
-        function getReviews() {
-          const saved = localStorage.getItem('stark_reviews');
-          return saved ? JSON.parse(saved) : defaultReviews;
-        }
-
-        function escapeHtml(str) {
-          const div = document.createElement('div');
-          div.textContent = str;
-          return div.innerHTML;
-        }
-
-        function renderReviews() {
-          const reviews = getReviews();
-          reviewsList.innerHTML = reviews.map(r => `
-            <div class="review-item">
-              <div class="review-header">
-                <span class="review-author">${escapeHtml(r.author)}</span>
-                <span class="review-stars">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</span>
-              </div>
-              <p class="review-body">${escapeHtml(r.text)}</p>
-              <span class="review-date">${escapeHtml(r.date)}</span>
-            </div>
-          `).join('');
-        }
-
-        reviewForm.addEventListener('submit', (e) => {
-          e.preventDefault();
-          const text = reviewText.value.trim();
-          if (!text) return;
+      }, 1600);      
+  
 
  </script>
 </body>
