@@ -10,8 +10,6 @@ function makeInput(slotId, id, type, placeholder, readonly) {
 
 makeInput('slot-username', 'username', 'text', '@username', false);
 makeInput('slot-promo', 'promo-input', 'text', 'Введите промокод...', false);
-makeInput('slot-login-phone', 'login-phone', 'tel', '+7 (999) 000-00-00', false);
-makeInput('slot-login-code', 'login-code', 'number', '0000', false);
 makeInput('slot-prof-nick', 'prof-nick', 'text', 'Ваш ник или @username', false);
 makeInput('slot-prof-phone', 'prof-phone', 'text', '', true);
 makeInput('slot-prof-email', 'prof-email', 'email', 'example@mail.ru', false);
