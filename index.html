@@ -379,30 +379,6 @@
         <div id="order-history-list"></div>
       </div>
     </div>
-            <!-- Блок отзывов в Профиле -->
-        <div class="box" style="margin-top: 14px;">
-          <div style="font-size: 16px; font-weight: 700; margin-bottom: 12px;">Отзывы покупателей</div>
-
-          <form id="reviewForm" class="review-form" style="padding: 0; background: none; border: none;">
-            <div class="rating-select" id="ratingSelect">
-              <span class="star active" data-val="5">★</span>
-              <span class="star active" data-val="4">★</span>
-              <span class="star active" data-val="3">★</span>
-              <span class="star active" data-val="2">★</span>
-              <span class="star active" data-val="1">★</span>
-            </div>
-            <textarea
-              id="reviewText"
-              rows="3"
-              placeholder="Напишите, как прошла покупка Stars или Premium..."
-              required
-            ></textarea>
-            <button type="submit" class="btn">Оставить отзыв</button>
-          </form>
-
-          <div id="reviewsList" class="reviews-list" style="margin-top: 14px;"></div>
-        </div>
-
 
   </div>
 
@@ -586,24 +562,6 @@
           e.preventDefault();
           const text = reviewText.value.trim();
           if (!text) return;
-
-          const reviews = getReviews();
-          const dateStr = new Date().toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' });
-
-          reviews.unshift({
-            author: getAuthorName(),
-            rating: selectedRating,
-            text: text,
-            date: dateStr
-          });
-
-          localStorage.setItem('stark_reviews', JSON.stringify(reviews));
-          reviewText.value = '';
-          renderReviews();
-        });
-
-        renderReviews();
-      });
 
  </script>
 </body>
