@@ -251,6 +251,133 @@
       display: flex;
       justify-content: space-between;
     }
+    /* Настройки: переключатели и светлая тема */
+    .settings-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .settings-row:last-child {
+      border-bottom: none;
+    }
+
+    .settings-label {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .settings-sub {
+      font-size: 12px;
+      color: #a1a1aa;
+      margin-top: 2px;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 48px;
+      height: 26px;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider-round {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: rgba(255, 255, 255, 0.15);
+      transition: 0.3s;
+      border-radius: 34px;
+    }
+
+    .slider-round:before {
+      position: absolute;
+      content: "";
+      height: 20px;
+      width: 20px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: 0.3s;
+      border-radius: 50%;
+    }
+
+    input:checked + .slider-round {
+      background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+    }
+
+    input:checked + .slider-round:before {
+      transform: translateX(22px);
+    }
+
+    .lang-select {
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    body.no-snow .snowflake,
+    body.no-snow .snow {
+      display: none !important;
+    }
+
+    /* Светлая (белая) тема */
+    body.light-theme {
+      background: #f4f4f5 !important;
+      color: #18181b !important;
+    }
+
+    body.light-theme .box,
+    body.light-theme .card,
+    body.light-theme .step-card,
+    body.light-theme .vip-progress-card {
+      background: #ffffff !important;
+      border-color: #e4e4e7 !important;
+      color: #18181b !important;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    body.light-theme .nav-bar {
+      background: rgba(255, 255, 255, 0.92) !important;
+      border-top: 1px solid #e4e4e7 !important;
+    }
+
+    body.light-theme .nav-item {
+      color: #52525b !important;
+    }
+
+    body.light-theme .nav-item.active {
+      color: #2563eb !important;
+    }
+
+    body.light-theme .section-title,
+    body.light-theme .step-info h3,
+    body.light-theme .settings-label {
+      color: #18181b !important;
+    }
+
+    body.light-theme .step-info p,
+    body.light-theme .settings-sub,
+    body.light-theme .subtitle {
+      color: #52525b !important;
+    }
+
+    body.light-theme .lang-select {
+      background: #f4f4f5;
+      color: #18181b;
+      border-color: #d4d4d8;
+    }
 
 </style>
 </head>
@@ -441,6 +568,48 @@
       </div>
     </div>
   </div>
+    <!-- Экран Настроек -->
+    <div id="page-settings" class="hidden">
+      <div class="box">
+        <div style="font-size: 18px; font-weight: 800; margin-bottom: 12px;" data-i18n="settings_title">⚙️ Настройки</div>
+
+        <!-- 1. Язык -->
+        <div class="settings-row">
+          <div>
+            <div class="settings-label" data-i18n="lang_label">Язык приложения</div>
+            <div class="settings-sub" data-i18n="lang_sub">Выберите язык интерфейса</div>
+          </div>
+          <select id="langSelect" class="lang-select">
+            <option value="ru">🇷🇺 Русский</option>
+            <option value="en">🇬🇧 English</option>
+          </select>
+        </div>
+
+        <!-- 2. Белая / Чёрная тема -->
+        <div class="settings-row">
+          <div>
+            <div class="settings-label" data-i18n="theme_label">Светлая тема</div>
+            <div class="settings-sub" data-i18n="theme_sub">Переключить между чёрной и белой</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="themeToggle">
+            <span class="slider-round"></span>
+          </label>
+        </div>
+
+        <!-- 3. Вкл / Выкл снег -->
+        <div class="settings-row">
+          <div>
+            <div class="settings-label" data-i18n="snow_label">Новогодний снег</div>
+            <div class="settings-sub" data-i18n="snow_sub">Анимация снежинок на экране</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="snowToggle" checked>
+            <span class="slider-round"></span>
+          </label>
+        </div>
+      </div>
+    </div>
 
   <div class="checkout-bar" id="checkout-bar">
     <div class="total-info">
@@ -469,6 +638,10 @@
       <span class="nav-icon">👤</span>
       <span>Профиль</span>
     </div>
+          <div class="nav-item" onclick="switchTab('settings', this)">
+        <span class="nav-icon">⚙️</span>
+        <span data-i18n="nav_settings">Настройки</span>
+      </div>
     </div>
 
   <script src="app.js?v=8"></script>
@@ -590,6 +763,94 @@
 
       document.addEventListener('DOMContentLoaded', updateVipStatus);
       setInterval(updateVipStatus, 2000);
+      // Логика вкладки Настройки (Язык, Тема, Снег) + поддержка переключения вкладки
+      (function initStarkSettings() {
+        // Расширяем switchTab, чтобы точно скрывать/показывать page-settings
+        const origSwitchTab = window.switchTab;
+        window.switchTab = function(tabName, el) {
+          const settingsPage = document.getElementById('page-settings');
+          if (settingsPage) {
+            settingsPage.classList.toggle('hidden', tabName !== 'settings');
+          }
+          if (typeof origSwitchTab === 'function') {
+            origSwitchTab(tabName, el);
+          }
+          if (tabName === 'settings') {
+            document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+            if (el) el.classList.add('active');
+            const checkoutBar = document.getElementById('checkout-bar');
+            if (checkoutBar) checkoutBar.classList.add('hidden');
+          }
+        };
+
+        const langSelect = document.getElementById('langSelect');
+        const themeToggle = document.getElementById('themeToggle');
+        const snowToggle = document.getElementById('snowToggle');
+
+        const translations = {
+          ru: {
+            settings_title: '⚙️ Настройки',
+            nav_settings: 'Настройки',
+            lang_label: 'Язык приложения',
+            lang_sub: 'Выберите язык интерфейса',
+            theme_label: 'Светлая тема',
+            theme_sub: 'Переключить между чёрной и белой',
+            snow_label: 'Новогодний снег',
+            snow_sub: 'Анимация снежинок на экране'
+          },
+          en: {
+            settings_title: '⚙️ Settings',
+            nav_settings: 'Settings',
+            lang_label: 'App Language',
+            lang_sub: 'Choose interface language',
+            theme_label: 'Light Theme',
+            theme_sub: 'Switch between dark and light mode',
+            snow_label: 'Holiday Snow',
+            snow_sub: 'Snowflake animation on screen'
+          }
+        };
+
+        function applyLanguage(lang) {
+          const dict = translations[lang] || translations.ru;
+          document.querySelectorAll('[data-i18n]').forEach(el => {
+            const key = el.getAttribute('data-i18n');
+            if (dict[key]) el.textContent = dict[key];
+          });
+        }
+
+        const savedLang = localStorage.getItem('stark_lang') || 'ru';
+        const savedTheme = localStorage.getItem('stark_theme') || 'dark';
+        const savedSnow = localStorage.getItem('stark_snow') !== 'off';
+
+        if (langSelect) {
+          langSelect.value = savedLang;
+          applyLanguage(savedLang);
+          langSelect.addEventListener('change', (e) => {
+            localStorage.setItem('stark_lang', e.target.value);
+            applyLanguage(e.target.value);
+          });
+        }
+
+        if (themeToggle) {
+          themeToggle.checked = savedTheme === 'light';
+          document.body.classList.toggle('light-theme', savedTheme === 'light');
+          themeToggle.addEventListener('change', (e) => {
+            const isLight = e.target.checked;
+            document.body.classList.toggle('light-theme', isLight);
+            localStorage.setItem('stark_theme', isLight ? 'light' : 'dark');
+          });
+        }
+
+        if (snowToggle) {
+          snowToggle.checked = savedSnow;
+          document.body.classList.toggle('no-snow', !savedSnow);
+          snowToggle.addEventListener('change', (e) => {
+            const isOn = e.target.checked;
+            document.body.classList.toggle('no-snow', !isOn);
+            localStorage.setItem('stark_snow', isOn ? 'on' : 'off');
+          });
+        }
+      })();
 
 
  </script>
