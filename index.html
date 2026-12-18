@@ -783,17 +783,29 @@
             return;
           }
 
-          if (settingsPage) settingsPage.style.display = 'none';
-          ['page-shop', 'page-cart', 'page-promo', 'page-profile'].forEach(id => {
-            const p = document.getElementById(id);
-            if (p) p.style.display = '';
+                  if (settingsPage) settingsPage.style.display = 'none';
+          allPages.forEach(id => {
+            if (id !== 'page-settings') {
+              const p = document.getElementById(id);
+              if (p) p.style.display = '';
+            }
           });
+
           const checkoutBar = document.getElementById('checkout-bar');
-          if (checkoutBar) checkoutBar.style.display = '';
+          if (checkoutBar) checkoutBar.style.display = (tabName === 'shop') ? '' : 'none';
 
           if (typeof origSwitchTab === 'function') {
             origSwitchTab(tabName, el);
+          } else {
+            ['shop', 'cart', 'promo', 'profile'].forEach(name => {
+              const page = document.getElementById('page-' + name);
+              if (page) page.classList.toggle('hidden', name !== tabName);
+            });
+            document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+            if (el) el.classList.add('active');
           }
+        };
+
         };
 
 
