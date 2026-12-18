@@ -30,6 +30,10 @@ let basePrice = 85;
 let discountPercent = 0;
 let activePromoName = '';
 let generatedCode = '';
+if (window.Telegram && window.Telegram.WebApp) {
+  window.Telegram.WebApp.ready();
+  window.Telegram.WebApp.expand();
+}
 
 checkAuthState();
 
@@ -356,6 +360,17 @@ function submitCartOrder() {
   const finalPrice = discountPercent > 0 ? Math.round(rawTotal * (1 - discountPercent / 100)) : rawTotal;
     const shortItems = cart.map(item => `${item.name} (${item.qty} шт.)`).join(', ');
   saveOrderToHistory(shortItems, finalPrice, user);
+    if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) {
+    const payload = {
+      item: activePromoName ? `${shortItems} [Промокод: ${activePromoName}]` : shortItems,
+      price: finalPrice,
+      username: user
+    };
+    clearCart();
+    window.Telegram.WebApp.sendData(JSON.stringify(payload));
+    return;
+  }
+
 
   let text = `Здравствуйте! Хочу оформить заказ в TgStark:\n\n📦 Товары:\n${itemsText}\n💰 Итого: ${finalPrice} ₽\n👤 Получатель: ${user}`;
   if (activePromoName) text += `\n🎟 Промокод: ${activePromoName}`;
