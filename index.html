@@ -197,33 +197,60 @@
       0% { opacity: 0; letter-spacing: 16px; transform: translateY(10px); }
       100% { opacity: 1; letter-spacing: 5px; transform: translateY(0); }
     }
-    <!-- Блок: Как это работает -->
-<section class="how-it-works">
-  <h2 class="section-title">Как это работает</h2>
-  <div class="steps-grid">
-    <div class="step-card">
-      <div class="step-num">1</div>
-      <div class="step-info">
-        <h3>Укажите @username</h3>
-        <p>Введите ваш ник в Telegram без ошибок — пароль от аккаунта не нужен.</p>
-      </div>
-    </div>
-    <div class="step-card">
-      <div class="step-num">2</div>
-      <div class="step-info">
-        <h3>Выберите и оплатите</h3>
-        <p>Подберите нужное число Stars или срок Premium и оплатите удобным способом.</p>
-      </div>
-    </div>
-    <div class="step-card">
-      <div class="step-num">3</div>
-      <div class="step-info">
-        <h3>Получите за 1 минуту</h3>
-        <p>Звёзды или подписка поступят на ваш аккаунт автоматически после оплаты.</p>
-      </div>
-    </div>
-  </div>
-</section>
+      /* Прогресс VIP-уровня */
+    .vip-progress-card {
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.12), rgba(139, 92, 246, 0.12));
+      border: 1px solid rgba(251, 191, 36, 0.3);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .vip-level-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .vip-level-name {
+      font-size: 15px;
+      font-weight: 800;
+      color: #fbbf24;
+    }
+
+    .vip-level-tag {
+      background: rgba(251, 191, 36, 0.2);
+      color: #fde047;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 8px;
+    }
+
+    .vip-bar-bg {
+      width: 100%;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+
+    .vip-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #f59e0b, #fbbf24, #a855f7);
+      border-radius: 99px;
+      transition: width 0.5s ease;
+    }
+
+    .vip-hint {
+      font-size: 12px;
+      color: #d4d4d8;
+      display: flex;
+      justify-content: space-between;
+    }
 
 </style>
 </head>
@@ -353,6 +380,20 @@
         </div>
         <div class="vip-badge">🎄 НОВОГОДНИЙ КЛИЕНТ STARK</div>
       </div>
+        <!-- Шкала VIP-уровня -->
+        <div class="vip-progress-card">
+          <div class="vip-level-row">
+            <span class="vip-level-name" id="vipLevelTitle">⭐ Статус: Новичок</span>
+            <span class="vip-level-tag" id="vipLevelTag">Уровень 1</span>
+          </div>
+          <div class="vip-bar-bg">
+            <div class="vip-bar-fill" id="vipBarFill"></div>
+          </div>
+          <div class="vip-hint">
+            <span id="vipSpentText">Куплено на: 0 ₽</span>
+            <span id="vipNextText">До Silver: 1 000 ₽</span>
+          </div>
+        </div>
 
             <div class="box" style="display: flex; justify-content: space-between; align-items: center;">
         <div>
@@ -491,7 +532,65 @@
         const loader = document.getElementById('stark-loader');
         if (loader) loader.classList.add('loader-done');
       }, 1600);      
-  
+        // Расчёт VIP-уровня по сумме заказов
+      function updateVipStatus() {
+        const titleEl = document.getElementById('vipLevelTitle');
+        const tagEl = document.getElementById('vipLevelTag');
+        const barEl = document.getElementById('vipBarFill');
+        const spentEl = document.getElementById('vipSpentText');
+        const nextEl = document.getElementById('vipNextText');
+        if (!titleEl || !barEl) return;
+
+        let totalSpent = 0;
+        for (let i = 0; i < localStorage.length; i++) {
+          const key = localStorage.key(i);
+          if (key && (key.includes('order') || key.includes('history') || key.includes('stark'))) {
+            try {
+              const data = JSON.parse(localStorage.getItem(key));
+              if (Array.isArray(data)) {
+                data.forEach(item => {
+                  const price = Number(item.price || item.total || item.amount || 0);
+                  if (!isNaN(price)) totalSpent += price;
+                });
+              }
+            } catch (e) {}
+          }
+        }
+
+        let level = '⭐ Статус: Новичок';
+        let tag = 'Уровень 1';
+        let nextTarget = 1000;
+        let prevTarget = 0;
+        let nextLabel = `До Silver: ${1000 - totalSpent} ₽`;
+
+        if (totalSpent >= 5000) {
+          level = '👑 Статус: GOLD VIP';
+          tag = 'Уровень 3';
+          prevTarget = 5000;
+          nextTarget = 5000;
+          nextLabel = 'Максимальный уровень!';
+        } else if (totalSpent >= 1000) {
+          level = '💎 Статус: SILVER';
+          tag = 'Уровень 2';
+          prevTarget = 1000;
+          nextTarget = 5000;
+          nextLabel = `До Gold VIP: ${5000 - totalSpent} ₽`;
+        }
+
+        const percent = totalSpent >= 5000
+          ? 100
+          : Math.min(100, Math.round(((totalSpent - prevTarget) / (nextTarget - prevTarget)) * 100));
+
+        titleEl.textContent = level;
+        tagEl.textContent = tag;
+        barEl.style.width = percent + '%';
+        spentEl.textContent = `Куплено на: ${totalSpent} ₽`;
+        nextEl.textContent = nextLabel;
+      }
+
+      document.addEventListener('DOMContentLoaded', updateVipStatus);
+      setInterval(updateVipStatus, 2000);
+
 
  </script>
 </body>
