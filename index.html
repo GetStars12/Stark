@@ -619,20 +619,27 @@ body.light-theme .success-details { background: #f4f4f5; }
   </div>
 
   <div id="page-profile" class="hidden">
-    <div id="auth-screen" class="box">
-      <div style="font-size: 17px; font-weight: 700; margin-bottom: 12px; text-align: center;">Вход в аккаунт TgStark</div>
-      <div id="step-phone">
-        <div class="label">Номер телефона:</div>
-        <div id="slot-login-phone"></div>
-        <button class="btn" onclick="sendSmsCode()">Получить код подтверждения</button>
-      </div>
-      <div id="step-code" class="hidden">
-        <div class="label">Введите 4-значный код из уведомления:</div>
-        <div id="slot-login-code"></div>
-        <button class="btn" onclick="verifySmsCode()">Подтвердить и войти</button>
-        <button class="btn btn-secondary" style="margin-top: 8px;" onclick="resetAuth()">Изменить номер</button>
-      </div>
+      <div id="auth-screen" class="box" style="text-align: center; padding: 24px 16px;">
+    <div style="font-size: 18px; font-weight: 700; margin-bottom: 8px;">Вход в профиль STARK</div>
+    <div style="font-size: 13px; color: #a1a1aa; margin-bottom: 18px;">
+      Войдите через Telegram, чтобы сохранять VIP-уровень, историю заказов и не вводить @username вручную
     </div>
+
+    <!-- Официальный виджет входа через @Stark_Admin_Bot -->
+    <div id="tg-login-container" style="display: flex; justify-content: center; margin-bottom: 12px;">
+      <script async src="https://telegram.org"
+        data-telegram-login="Stark_Admin_Bot"
+        data-size="large"
+        data-radius="12"
+        data-onauth="onTelegramAuth(user)"
+        data-request-access="write"></script>
+    </div>
+
+    <div id="tg-auth-hint" style="font-size: 12px; color: #71717a;">
+      Если кнопка не загрузилась в браузере, откройте магазин через бота @Stark_Admin_Bot — вход выполнится автоматически.
+    </div>
+  </div>
+
 
         <div id="profile-screen" class="hidden">
       <div class="vip-header">
@@ -1034,6 +1041,51 @@ function showSuccessScreen(itemName, username, price) {
 function closeSuccessScreen() {
   document.getElementById('successOverlay').classList.remove('active');
 }
+// === АВТОРИЗАЦИЯ ЧЕРЕЗ TELEGRAM ===
+function applyTelegramUser(user) {
+  if (!user) return;
+  localStorage.setItem('stark_tg_user', JSON.stringify(user));
+
+  const authScreen = document.getElementById('auth-screen');
+  const profileScreen = document.getElementById('profile-screen');
+  if (authScreen) authScreen.classList.add('hidden');
+  if (profileScreen) profileScreen.classList.remove('hidden');
+
+  const fullName = [user.first_name, user.last_name].filter(Boolean).join(' ');
+  const username = user.username ? '@' + user.username : fullName;
+
+  document.querySelectorAll('#profile-screen input').forEach((inp, idx) => {
+    if (idx === 0 && !inp.value) inp.value = username;
+  });
+
+  const shopUserInput = document.querySelector('#slot-username input');
+  if (shopUserInput && user.username && !shopUserInput.value) {
+    shopUserInput.value = '@' + user.username;
+  }
+
+  const avatarEl = document.getElementById('avatar');
+  if (avatarEl && user.photo_url) {
+    avatarEl.innerHTML = `<img src="${user.photo_url}" alt="avatar">`;
+  }
+}
+
+window.onTelegramAuth = function(user) {
+  applyTelegramUser(user);
+};
+
+(function initTelegramAuth() {
+  const tgUser = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user;
+  if (tgUser) {
+    applyTelegramUser(tgUser);
+    return;
+  }
+  const savedUser = localStorage.getItem('stark_tg_user');
+  if (savedUser) {
+    try {
+      applyTelegramUser(JSON.parse(savedUser));
+    } catch (e) {}
+  }
+})();
 
 
  </script>
