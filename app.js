@@ -112,13 +112,29 @@ function updateTotalDisplay() {
     if (finalPriceEl) finalPriceEl.innerText = basePrice + ' ₽';
   }
 }
-
-
 function applyPromo() {
   const code = document.getElementById('promo-input').value.trim().toLowerCase();
   const statusEl = document.getElementById('promo-status');
-  if (code === 'весна') {
-    const now = new Date();
+  const now = new Date();
+
+  if (code === 'новыйгод' || code === '2027') {
+    if (localStorage.getItem('tgstark_ny_used') === 'true') {
+      discountPercent = 0;
+      activePromoName = '';
+      statusEl.className = 'promo-msg error';
+      statusEl.innerText = '❌ Вы уже использовали этот новогодний промокод!';
+    } else if (now.getMonth() === 0 && (now.getDate() === 1 || now.getDate() === 2)) {
+      discountPercent = 15;
+      activePromoName = 'НОВЫЙГОД (-15%)';
+      statusEl.className = 'promo-msg success';
+      statusEl.innerText = '🎄 Новогодний промокод активирован! Скидка 15% (действует 1 раз).';
+    } else {
+      discountPercent = 0;
+      activePromoName = '';
+      statusEl.className = 'promo-msg error';
+      statusEl.innerText = '❌ Новогодний промокод действует только 1 и 2 января.';
+    }
+  } else if (code === 'весна') {
     if (now.getMonth() === 1 && now.getDate() >= 1 && now.getDate() <= 5) {
       discountPercent = 10;
       activePromoName = 'ВЕСНА (-10%)';
@@ -138,6 +154,7 @@ function applyPromo() {
   }
   updateTotalDisplay();
 }
+
 
 function sendSmsCode() {
   const phone = document.getElementById('login-phone').value.trim();
@@ -360,6 +377,12 @@ function submitCartOrder() {
   const finalPrice = discountPercent > 0 ? Math.round(rawTotal * (1 - discountPercent / 100)) : rawTotal;
     const shortItems = cart.map(item => `${item.name} (${item.qty} шт.)`).join(', ');
   saveOrderToHistory(shortItems, finalPrice, user);
+    if (activePromoName.includes('НОВЫЙГОД')) {
+    localStorage.setItem('tgstark_ny_used', 'true');
+    discountPercent = 0;
+    activePromoName = '';
+    updateTotalDisplay();
+  }
     if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) {
     const payload = {
       item: activePromoName ? `${shortItems} [Промокод: ${activePromoName}]` : shortItems,
