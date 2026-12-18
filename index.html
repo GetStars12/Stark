@@ -763,50 +763,56 @@
 
       document.addEventListener('DOMContentLoaded', updateVipStatus);
       setInterval(updateVipStatus, 2000);
-      // Логика вкладки Настройки (Язык, Тема, Снег) + поддержка переключения вкладки
+      // Логика вкладки Настройки (Язык, Тема, Снег)
       (function initStarkSettings() {
-                const allPages = ['page-shop', 'page-cart', 'page-promo', 'page-profile', 'page-settings'];
-        const origSwitchTab = window.switchTab;
+        const settingsPage = document.getElementById('page-settings');
+        const otherPages = ['page-shop', 'page-cart', 'page-promo', 'page-profile'];
 
-        window.switchTab = function(tabName, el) {
-          const settingsPage = document.getElementById('page-settings');
-
-          if (tabName === 'settings') {
-            allPages.forEach(id => {
-              const p = document.getElementById(id);
-              if (p) p.style.display = (id === 'page-settings') ? 'block' : 'none';
-            });
-            document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
-            if (el) el.classList.add('active');
-            const checkoutBar = document.getElementById('checkout-bar');
-            if (checkoutBar) checkoutBar.style.display = 'none';
-            return;
-          }
-
-                  if (settingsPage) settingsPage.style.display = 'none';
-          allPages.forEach(id => {
-            if (id !== 'page-settings') {
-              const p = document.getElementById(id);
-              if (p) p.style.display = '';
-            }
+        function openSettings(navEl) {
+          otherPages.forEach(id => {
+            const p = document.getElementById(id);
+            if (p) p.style.display = 'none';
           });
+          if (settingsPage) settingsPage.style.display = 'block';
 
           const checkoutBar = document.getElementById('checkout-bar');
-          if (checkoutBar) checkoutBar.style.display = (tabName === 'shop') ? '' : 'none';
+          if (checkoutBar) checkoutBar.style.display = 'none';
 
-          if (typeof origSwitchTab === 'function') {
-            origSwitchTab(tabName, el);
-          } else {
-            ['shop', 'cart', 'promo', 'profile'].forEach(name => {
-              const page = document.getElementById('page-' + name);
-              if (page) page.classList.toggle('hidden', name !== tabName);
-            });
-            document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
-            if (el) el.classList.add('active');
+          document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+          if (navEl) navEl.classList.add('active');
+        }
+
+        function closeSettings() {
+          if (settingsPage) settingsPage.style.display = 'none';
+          otherPages.forEach(id => {
+            const p = document.getElementById(id);
+            if (p) p.style.display = '';
+          });
+          const checkoutBar = document.getElementById('checkout-bar');
+          if (checkoutBar) checkoutBar.style.display = '';
+        }
+
+        // Перехватываем клики по всем кнопкам нижней панели
+        document.querySelectorAll('.nav-bar .nav-item').forEach((item, index) => {
+          item.addEventListener('click', () => {
+            const text = item.textContent.trim();
+            if (text.includes('Настройки') || text.includes('Settings') || index === 4) {
+              openSettings(item);
+            } else {
+              closeSettings();
+            }
+          }, true);
+        });
+
+        const origSwitchTab = window.switchTab;
+        window.switchTab = function(tabName, el) {
+          if (tabName === 'settings') {
+            openSettings(el);
+            return;
           }
+          closeSettings();
+          if (typeof origSwitchTab === 'function') origSwitchTab(tabName, el);
         };
-
-
 
         const langSelect = document.getElementById('langSelect');
         const themeToggle = document.getElementById('themeToggle');
