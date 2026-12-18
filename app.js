@@ -438,6 +438,10 @@ function saveOrderToHistory(itemsSummary, totalRub, recipient) {
   });
   localStorage.setItem('tgstark_orders', JSON.stringify(orderHistory));
   renderOrderHistory();
+    if (typeof showSuccessScreen === 'function') {
+    showSuccessScreen(itemsSummary, recipient, totalRub + ' ₽');
+  }
+
 }
 
 function clearOrderHistory() {
