@@ -131,10 +131,78 @@
     @keyframes fall {
       to { transform: translateY(105vh) rotate(360deg); }
     }
- </style>
+     /* === СТАРТОВАЯ ЗАСТАВКА STARK === */
+    #stark-loader {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at center, #181028 0%, #09090b 80%);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 99999;
+      transition: opacity 0.6s ease, visibility 0.6s ease;
+    }
+    .loader-circle {
+      position: relative;
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(236, 72, 153, 0.22) 0%, transparent 70%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 36px;
+      animation: circleAppear 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .loader-circle::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      padding: 3px;
+      background: linear-gradient(135deg, #fbbf24, #ec4899, #8b5cf6, transparent 65%);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      animation: spinRing 1.3s linear infinite;
+    }
+    .loader-text {
+      margin-top: 20px;
+      font-size: 28px;
+      font-weight: 800;
+      background: linear-gradient(90deg, #fff, #f472b6, #fbbf24);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      opacity: 0;
+      letter-spacing: 14px;
+      animation: textAppear 1s cubic-bezier(0.22, 1, 0.36, 1) 0.25s forwards;
+    }
+    #stark-loader.loader-done {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    @keyframes circleAppear {
+      0% { transform: scale(0.2); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes spinRing {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    @keyframes textAppear {
+      0% { opacity: 0; letter-spacing: 16px; transform: translateY(10px); }
+      100% { opacity: 1; letter-spacing: 5px; transform: translateY(0); }
+    }
+</style>
 </head>
 <body>
-  <div class="header">
+    <div id="stark-loader">
+    <div class="loader-circle">⭐️</div>
+    <div class="loader-text">STARK</div>
+  </div>
+<div class="header">
     <div class="brand">❄️ STARK 2027 🎄</div>
     <div class="subtitle">Новогодний магазин Telegram Stars & Premium</div>
   </div>
@@ -337,6 +405,12 @@
     }
 
     btnMusic.addEventListener('click', toggleMusic);
-  </script>
+     window.addEventListener('load', () => {
+      setTimeout(() => {
+        const loader = document.getElementById('stark-loader');
+        if (loader) loader.classList.add('loader-done');
+      }, 1600);
+    });
+ </script>
 </body>
 </html>
