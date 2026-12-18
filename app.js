@@ -250,6 +250,8 @@ function saveProfile() {
 
 function logout() {
   const userData = JSON.parse(localStorage.getItem('tgstark_user') || '{}');
+    localStorage.removeItem('stark_tg_user');
+
   userData.loggedIn = false;
   localStorage.setItem('tgstark_user', JSON.stringify(userData));
   resetAuth();
