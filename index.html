@@ -569,7 +569,7 @@
     </div>
   </div>
     <!-- Экран Настроек -->
-    <div id="page-settings" class="hidden">
+        <div id="page-settings" style="display: none;">
       <div class="box">
         <div style="font-size: 18px; font-weight: 800; margin-bottom: 12px;" data-i18n="settings_title">⚙️ Настройки</div>
 
@@ -765,23 +765,37 @@
       setInterval(updateVipStatus, 2000);
       // Логика вкладки Настройки (Язык, Тема, Снег) + поддержка переключения вкладки
       (function initStarkSettings() {
-        // Расширяем switchTab, чтобы точно скрывать/показывать page-settings
+                const allPages = ['page-shop', 'page-cart', 'page-promo', 'page-profile', 'page-settings'];
         const origSwitchTab = window.switchTab;
+
         window.switchTab = function(tabName, el) {
           const settingsPage = document.getElementById('page-settings');
-          if (settingsPage) {
-            settingsPage.classList.toggle('hidden', tabName !== 'settings');
-          }
-          if (typeof origSwitchTab === 'function') {
-            origSwitchTab(tabName, el);
-          }
+
           if (tabName === 'settings') {
+            allPages.forEach(id => {
+              const p = document.getElementById(id);
+              if (p) p.style.display = (id === 'page-settings') ? 'block' : 'none';
+            });
             document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
             if (el) el.classList.add('active');
             const checkoutBar = document.getElementById('checkout-bar');
-            if (checkoutBar) checkoutBar.classList.add('hidden');
+            if (checkoutBar) checkoutBar.style.display = 'none';
+            return;
+          }
+
+          if (settingsPage) settingsPage.style.display = 'none';
+          ['page-shop', 'page-cart', 'page-promo', 'page-profile'].forEach(id => {
+            const p = document.getElementById(id);
+            if (p) p.style.display = '';
+          });
+          const checkoutBar = document.getElementById('checkout-bar');
+          if (checkoutBar) checkoutBar.style.display = '';
+
+          if (typeof origSwitchTab === 'function') {
+            origSwitchTab(tabName, el);
           }
         };
+
 
         const langSelect = document.getElementById('langSelect');
         const themeToggle = document.getElementById('themeToggle');
