@@ -252,7 +252,6 @@ function logout() {
 
   userData.loggedIn = false;
   localStorage.setItem('tgstark_user', JSON.stringify(userData));
-  resetAuth();
   checkAuthState();
 }
 function submitOrder() {
