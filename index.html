@@ -619,26 +619,18 @@ body.light-theme .success-details { background: #f4f4f5; }
   </div>
 
   <div id="page-profile" class="hidden">
-      <div id="auth-screen" class="box" style="text-align: center; padding: 24px 16px;">
+        <div id="auth-screen" class="box" style="text-align: center; padding: 24px 16px;">
     <div style="font-size: 18px; font-weight: 700; margin-bottom: 8px;">Вход в профиль STARK</div>
     <div style="font-size: 13px; color: #a1a1aa; margin-bottom: 18px;">
-      Войдите через Telegram, чтобы сохранять VIP-уровень, историю заказов и не вводить @username вручную
+      Откройте магазин внутри Telegram — ваш профиль, аватар и @username подключатся автоматически.
     </div>
 
-    <!-- Официальный виджет входа через @Stark_Admin_Bot -->
-    <div id="tg-login-container" style="display: flex; justify-content: center; margin-bottom: 12px;">
-      <script async src="https://telegram.org"
-        data-telegram-login="Stark_Admin_Bot"
-        data-size="large"
-        data-radius="12"
-        data-onauth="onTelegramAuth(user)"
-        data-request-access="write"></script>
-    </div>
-
-    <div id="tg-auth-hint" style="font-size: 12px; color: #71717a;">
-      Если кнопка не загрузилась в браузере, откройте магазин через бота @Stark_Admin_Bot — вход выполнится автоматически.
-    </div>
+    <a href="https://t.me" target="_blank"
+       style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 14px; border-radius: 14px; background: linear-gradient(135deg, #2AABEE, #229ED9); color: #fff; font-weight: 600; font-size: 15px; text-decoration: none; box-sizing: border-box;">
+      ✈️ Войти через @Stark_Admin_Bot
+    </a>
   </div>
+
 
 
         <div id="profile-screen" class="hidden">
