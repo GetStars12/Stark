@@ -1045,6 +1045,10 @@ function closeSuccessScreen() {
 function applyTelegramUser(user) {
   if (!user) return;
   localStorage.setItem('stark_tg_user', JSON.stringify(user));
+  const legacyUser = JSON.parse(localStorage.getItem('tgstark_user') || '{}');
+  legacyUser.loggedIn = true;
+  if (user.username) legacyUser.nick = '@' + user.username;
+  localStorage.setItem('tgstark_user', JSON.stringify(legacyUser));
 
   const authScreen = document.getElementById('auth-screen');
   const profileScreen = document.getElementById('profile-screen');
