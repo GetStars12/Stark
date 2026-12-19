@@ -1639,6 +1639,67 @@ setTimeout(function() {
 </script>
 
 
+<!-- === НОВЫЕ ПАКЕТЫ ЗВЁЗД: 150 STARS И 5 000 STARS === -->
+<script>
+(function addExtraStarPackages() {
+  const allCards = Array.from(document.querySelectorAll('div, button'));
+
+  // Находим карточки 100 Stars и 1 000 Stars
+  const card100 = allCards.find(el =>
+    el.textContent && el.textContent.includes('100 Stars') && el.textContent.includes('170') && el.children.length > 0 && el.textContent.length < 100
+  );
+  const card1000 = allCards.find(el =>
+    el.textContent && el.textContent.includes('1 000 Stars') && el.textContent.includes('1 700') && el.children.length > 0 && el.textContent.length < 100
+  );
+
+  function createPackageCard(templateCard, starsLabel, priceNum, priceLabel) {
+    const clone = templateCard.cloneNode(true);
+    clone.classList.remove('active', 'selected');
+
+    // Обновляем текст количества звёзд и цены внутри клонированной карточки
+    const walker = document.createTreeWalker(clone, NodeFilter.SHOW_TEXT, null, false);
+    let node;
+    while ((node = walker.nextNode())) {
+      if (node.nodeValue.includes('100 Stars') || node.nodeValue.includes('1 000 Stars')) {
+        node.nodeValue = node.nodeValue.replace(/1\s?000 Stars|100 Stars/, starsLabel);
+      }
+      if (node.nodeValue.includes('170') || node.nodeValue.includes('1 700')) {
+        node.nodeValue = node.nodeValue.replace(/1\s?700|170/, priceLabel);
+      }
+    }
+
+    // Обновляем обработчик клика, чтобы выбирался именно новый пакет и его цена
+    clone.removeAttribute('onclick');
+    clone.addEventListener('click', function() {
+      document.querySelectorAll('.active, .selected').forEach(c => {
+        if (c.textContent.includes('Stars')) c.classList.remove('active', 'selected');
+      });
+      clone.classList.add('active', 'selected');
+
+      const totalLabel = document.getElementById('selected-item') || document.querySelector('.total-label');
+      const totalPrice = document.getElementById('selected-price') || document.querySelector('.total-price');
+      if (totalLabel) totalLabel.textContent = starsLabel;
+      if (totalPrice) totalPrice.textContent = priceLabel + ' ₽';
+
+      if (typeof selectPackage === 'function') selectPackage(starsLabel, priceNum);
+      if (typeof selectedItem !== 'undefined') window.selectedItem = starsLabel;
+      if (typeof selectedPrice !== 'undefined') window.selectedPrice = priceNum;
+    });
+
+    return clone;
+  }
+
+  if (card100 && !document.body.textContent.includes('150 Stars')) {
+    const new150 = createPackageCard(card100, '150 Stars', 250, '250');
+    card100.insertAdjacentElement('afterend', new150);
+  }
+
+  if (card1000 && !document.body.textContent.includes('5 000 Stars')) {
+    const new5000 = createPackageCard(card1000, '5 000 Stars', 7779, '7 779');
+    card1000.insertAdjacentElement('afterend', new5000);
+  }
+})();
+</script>
 
 </body>
 </html>
