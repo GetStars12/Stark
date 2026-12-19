@@ -625,12 +625,14 @@ body.light-theme .success-details { background: #f4f4f5; }
       <div style="font-size: 17px; font-weight: 700; margin-bottom: 12px; text-align: center;">Вход в аккаунт TgStark</div>
       <div id="step-email">
         <div class="label">Электронная почта (Email):</div>
-        <div id="slot-login-email"></div>
+      <input type="email" id="login-email-input" placeholder="example@mail.ru" style="width: 100%; box-sizing: border-box; padding: 12px 14px; margin: 8px 0 14px 0; border-radius: 12px; border: 1px solid rgba(255,255,255,0.15); background: rgba(0,0,0,0.3); color: #fff; font-size: 15px; outline: none;">
+
         <button class="btn" onclick="sendEmailCode()">Получить код на почту</button>
       </div>
       <div id="step-code" class="hidden">
         <div class="label">Введите 4-значный код подтверждения:</div>
-        <div id="slot-login-code"></div>
+        <input type="text" id="login-code-input" maxlength="4" placeholder="0000" style="width: 100%; box-sizing: border-box; padding: 12px 14px; margin: 8px 0 14px 0; border-radius: 12px; border: 1px solid rgba(255,255,255,0.15); background: rgba(0,0,0,0.3); color: #fff; font-size: 18px; text-align: center; letter-spacing: 6px; outline: none;">
+
         <button class="btn" onclick="verifyEmailCode()">Подтвердить и войти</button>
         <button class="btn btn-secondary" style="margin-top: 8px;" onclick="resetAuth()">Изменить почту</button>
       </div>
@@ -1064,6 +1066,40 @@ function closeSuccessScreen() {
     <button class="success-btn" onclick="closeSuccessScreen()">Вернуться в STARK</button>
   </div>
 </div>
+<script>
+let generatedAuthCode = '';
+
+function sendAuthCode() {
+  const emailEl = document.getElementById('login-email-input');
+  const email = emailEl ? emailEl.value.trim() : '';
+
+  if (!email || !email.includes('@')) {
+    alert('Введите корректную электронную почту!');
+    return;
+  }
+
+  generatedAuthCode = String(Math.floor(1000 + Math.random() * 9000));
+  alert('Тестовый код отправлен на ' + email + '.\nВаш код: ' + generatedAuthCode);
+
+  document.getElementById('step-email').classList.add('hidden');
+  document.getElementById('step-code').classList.remove('hidden');
+}
+
+function verifyAuthCode() {
+  const codeEl = document.getElementById('login-code-input');
+  const enteredCode = codeEl ? codeEl.value.trim() : '';
+
+  if (enteredCode === generatedAuthCode && generatedAuthCode !== '') {
+    document.getElementById('auth-screen').classList.add('hidden');
+    document.getElementById('profile-screen').classList.remove('hidden');
+  } else {
+    alert('Неверный код! Попробуйте ещё раз.');
+  }
+}
+  window.sendCode = sendAuthCode;
+window.verifyCode = verifyAuthCode;
+
+</script>
 
 </body>
 </html>
