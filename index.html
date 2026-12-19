@@ -1069,23 +1069,33 @@ function closeSuccessScreen() {
 <script>
 let generatedAuthCode = '';
 
-function sendAuthCode() {
+function sendEmailCode() {
   const emailEl = document.getElementById('login-email-input');
   const email = emailEl ? emailEl.value.trim() : '';
 
   if (!email || !email.includes('@')) {
-    alert('Введите корректную электронную почту!');
+    emailEl.style.borderColor = '#ff4d4d';
+    emailEl.placeholder = 'Введите корректный Email!';
     return;
   }
 
   generatedAuthCode = String(Math.floor(1000 + Math.random() * 9000));
-  alert('Тестовый код отправлен на ' + email + '.\nВаш код: ' + generatedAuthCode);
 
   document.getElementById('step-email').classList.add('hidden');
-  document.getElementById('step-code').classList.remove('hidden');
+  const stepCode = document.getElementById('step-code');
+  stepCode.classList.remove('hidden');
+
+  let hint = document.getElementById('code-hint-box');
+  if (!hint) {
+    hint = document.createElement('div');
+    hint.id = 'code-hint-box';
+    hint.style.cssText = 'background: rgba(76, 217, 100, 0.15); border: 1px solid #4cd964; color: #4cd964; padding: 10px; border-radius: 10px; margin-bottom: 12px; font-size: 14px; text-align: center;';
+    stepCode.prepend(hint);
+  }
+  hint.textContent = 'Код для ' + email + ': ' + generatedAuthCode;
 }
 
-function verifyAuthCode() {
+function verifyEmailCode() {
   const codeEl = document.getElementById('login-code-input');
   const enteredCode = codeEl ? codeEl.value.trim() : '';
 
@@ -1093,13 +1103,18 @@ function verifyAuthCode() {
     document.getElementById('auth-screen').classList.add('hidden');
     document.getElementById('profile-screen').classList.remove('hidden');
   } else {
-    alert('Неверный код! Попробуйте ещё раз.');
+    codeEl.style.borderColor = '#ff4d4d';
+    codeEl.value = '';
+    codeEl.placeholder = 'Неверный код!';
   }
 }
-  window.sendCode = sendAuthCode;
-window.verifyCode = verifyAuthCode;
 
+function resetAuth() {
+  document.getElementById('step-code').classList.add('hidden');
+  document.getElementById('step-email').classList.remove('hidden');
+}
 </script>
+
 
 </body>
 </html>
