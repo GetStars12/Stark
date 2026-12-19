@@ -1426,19 +1426,41 @@ function resetAuth() {
     });
   }
 
-  // 3. Анимация вкладки «Настройки»
-  const navItems = Array.from(document.querySelectorAll('button, div, a'));
-  const settingsTabBtn = navItems.find(el => el.textContent.trim() === 'Настройки');
-  if (settingsTabBtn) {
-    settingsTabBtn.addEventListener('click', function() {
-      const settingsSection = document.getElementById('settings-screen') || document.getElementById('tab-settings') || document.querySelector('[id*="setting"]');
-      if (settingsSection) {
-        settingsSection.classList.remove('settings-animate');
-        void settingsSection.offsetWidth;
-        settingsSection.classList.add('settings-animate');
+  // 3. Перенос «Новогодней музыки» из Профиля в Настройки + плавная анимация
+  function setupSettingsAndMusic() {
+    const allDivs = Array.from(document.querySelectorAll('div, section'));
+    const musicCard = allDivs.find(el =>
+      el.textContent && el.textContent.includes('Новогодняя музыка') && el.textContent.includes('Тихая фоновая мелодия') && el.textContent.length < 200
+    );
+
+    const settingsHeading = Array.from(document.querySelectorAll('h1, h2, h3, div')).find(el =>
+      (el.textContent.trim() === 'Настройки' || el.textContent.includes('Оформление') || el.textContent.includes('Тема приложения')) &&
+      !el.closest('nav')
+    );
+    const settingsContainer = settingsHeading ? (settingsHeading.closest('[id]') || settingsHeading.parentElement) : null;
+
+    if (musicCard && settingsContainer && !settingsContainer.contains(musicCard)) {
+      settingsContainer.appendChild(musicCard);
+    }
+  }
+  setupSettingsAndMusic();
+
+  const observer = new MutationObserver(() => {
+    const allTabs = Array.from(document.querySelectorAll('[id*="setting"], [id*="tab"], section, main > div'));
+    allTabs.forEach(tab => {
+      if (!tab.classList.contains('hidden') && tab.textContent.includes('Новогодняя музыка') && !tab.dataset.animated) {
+        tab.dataset.animated = '1';
+        tab.classList.remove('settings-animate');
+        void tab.offsetWidth;
+        tab.classList.add('settings-animate');
+      } else if (tab.classList.contains('hidden')) {
+        delete tab.dataset.animated;
       }
     });
-  }
+  });
+  observer.observe(document.body, { attributes: true, subtree: true, attributeFilter: ['class', 'style'] });
+
+
 })();
 </script>
 
