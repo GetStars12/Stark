@@ -746,16 +746,19 @@ body.light-theme .success-details { background: #f4f4f5; }
             <span class="slider-round"></span>
           </label>
         </div>
-      </div>
-              <div class="box" style="display:flex; justify-content:space-between; align-items:center; margin-top:12px;">
+        <div class="settings-row" style="margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.08);">
       <div>
-        <div style="font-size: 15px; font-weight: 700;">🎄 Новогодняя музыка</div>
-        <div style="font-size: 12px; color: #a1a1aa;">Тихая фоновая мелодия</div>
+        <div class="settings-label">🎄 Новогодняя музыка</div>
+        <div class="settings-sub">Тихая фоновая мелодия</div>
       </div>
-      <button id="music-toggle" class="btn btn-small" onclick="toggleMusic()">ВКЛ</button>
+      <label class="switch">
+        <input type="checkbox" id="stark-music-switch" onchange="toggleStarkMusic(this.checked)">
+        <span class="slider-round"></span>
+      </label>
     </div>
-
-    </div>
+  </div>
+</div>
+  
 
   <div class="checkout-bar" id="checkout-bar">
     <div class="total-info">
@@ -1465,6 +1468,56 @@ function resetAuth() {
 
 
 })();
+</script>
+<script>
+let starkMusicCtx = null;
+let starkMusicTimer = null;
+
+function toggleStarkMusic(isOn) {
+  if (isOn) {
+    if (!starkMusicCtx) {
+      starkMusicCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (starkMusicCtx.state === 'suspended') {
+      starkMusicCtx.resume();
+    }
+    const notes = [
+      329.63, 329.63, 329.63, 0,
+      329.63, 329.63, 329.63, 0,
+      329.63, 392.00, 261.63, 293.66, 329.63, 0, 0, 0,
+      349.23, 349.23, 349.23, 349.23,
+      349.23, 329.63, 329.63, 329.63,
+      329.63, 293.66, 293.66, 329.63, 293.66, 0, 392.00, 0
+    ];
+    let step = 0;
+
+    function playNextNote() {
+      const freq = notes[step % notes.length];
+      step++;
+      if (freq > 0 && starkMusicCtx) {
+        const osc = starkMusicCtx.createOscillator();
+        const gain = starkMusicCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, starkMusicCtx.currentTime);
+        gain.gain.setValueAtTime(0.04, starkMusicCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, starkMusicCtx.currentTime + 0.45);
+        osc.connect(gain);
+        gain.connect(starkMusicCtx.destination);
+        osc.start();
+        osc.stop(starkMusicCtx.currentTime + 0.45);
+      }
+    }
+
+    playNextNote();
+    if (starkMusicTimer) clearInterval(starkMusicTimer);
+    starkMusicTimer = setInterval(playNextNote, 320);
+  } else {
+    if (starkMusicTimer) {
+      clearInterval(starkMusicTimer);
+      starkMusicTimer = null;
+    }
+  }
+}
 </script>
 
 
