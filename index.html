@@ -1096,10 +1096,14 @@ function sendEmailCode() {
 }
 
 function verifyEmailCode() {
+function verifyEmailCode() {
   const codeEl = document.getElementById('login-code-input');
+  const emailEl = document.getElementById('login-email-input');
   const enteredCode = codeEl ? codeEl.value.trim() : '';
+  const email = emailEl ? emailEl.value.trim() : '';
 
   if (enteredCode === generatedAuthCode && generatedAuthCode !== '') {
+    localStorage.setItem('stark_user_email', email);
     document.getElementById('auth-screen').classList.add('hidden');
     document.getElementById('profile-screen').classList.remove('hidden');
   } else {
@@ -1108,6 +1112,17 @@ function verifyEmailCode() {
     codeEl.placeholder = 'Неверный код!';
   }
 }
+
+window.addEventListener('DOMContentLoaded', function() {
+  const savedEmail = localStorage.getItem('stark_user_email');
+  if (savedEmail) {
+    const authScreen = document.getElementById('auth-screen');
+    const profileScreen = document.getElementById('profile-screen');
+    if (authScreen) authScreen.classList.add('hidden');
+    if (profileScreen) profileScreen.classList.remove('hidden');
+  }
+});
+
 
 function resetAuth() {
   document.getElementById('step-code').classList.add('hidden');
