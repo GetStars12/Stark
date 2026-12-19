@@ -1700,6 +1700,69 @@ setTimeout(function() {
   }
 })();
 </script>
+<!-- === КРАСИВЫЙ ПЕРЕКЛЮЧАТЕЛЬ ЯЗЫКА В НАСТРОЙКАХ === -->
+<style>
+  .stark-lang-pills {
+    display: inline-flex;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 12px;
+    padding: 3px;
+    gap: 4px;
+  }
+  .stark-lang-btn {
+    border: none;
+    background: transparent;
+    color: #a1a1aa;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 6px 12px;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .stark-lang-btn.active {
+    background: linear-gradient(135deg, #ff2a85, #8a2be2);
+    color: #ffffff;
+    box-shadow: 0 2px 10px rgba(255, 42, 133, 0.35);
+  }
+</style>
+
+<script>
+(function stylizeLanguageSwitcher() {
+  const selectEl = document.getElementById('langSelect');
+  if (!selectEl || document.getElementById('stark-lang-pills')) return;
+
+  // Прячем стандартный браузерный <select>
+  selectEl.style.display = 'none';
+
+  // Создаём красивые кнопки-таблетки RU / EN
+  const pills = document.createElement('div');
+  pills.id = 'stark-lang-pills';
+  pills.className = 'stark-lang-pills';
+  pills.innerHTML = `
+    <button type="button" class="stark-lang-btn ${selectEl.value !== 'en' ? 'active' : ''}" data-lang="ru">🇷🇺 RU</button>
+    <button type="button" class="stark-lang-btn ${selectEl.value === 'en' ? 'active' : ''}" data-lang="en">🇬🇧 EN</button>
+  `;
+
+  selectEl.insertAdjacentElement('afterend', pills);
+
+  pills.querySelectorAll('.stark-lang-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      const lang = this.getAttribute('data-lang');
+      pills.querySelectorAll('.stark-lang-btn').forEach(b => b.classList.remove('active'));
+      this.classList.add('active');
+
+      // Синхронизируем со скрытым select и запускаем перевод всего сайта
+      selectEl.value = lang;
+      selectEl.dispatchEvent(new Event('change'));
+    });
+  });
+})();
+</script>
 
 </body>
 </html>
