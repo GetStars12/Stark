@@ -1540,26 +1540,33 @@ setTimeout(function() {
   const settingsEl = document.getElementById('page-settings');
   if (!settingsEl) return;
 
-  // Сразу скрываем Настройки при загрузке сайта
   settingsEl.style.display = 'none';
 
-  // Перехватываем клики по нижнему меню
   document.addEventListener('click', function(e) {
-    const navItem = e.target.closest('button, a, div');
-    if (!navItem) return;
+    // Ищем родительскую кнопку нижнего меню (обычно <button> или элемент с классом nav-item / tab)
+    const btn = e.target.closest('button, a, [onclick], .nav-item, .tab-btn') || e.target.parentElement;
+    if (!btn) return;
 
-    const text = navItem.textContent.trim();
-    // Если нажали на "Настройки" в меню — показываем блок с анимацией
-    if (text === 'Настройки' && navItem.getBoundingClientRect().top > window.innerHeight * 0.7) {
+    const rect = btn.getBoundingClientRect();
+    // Проверяем, что нажатие произошло именно в нижней панели навигации
+    if (rect.top < window.innerHeight * 0.75) return;
+
+    const label = btn.textContent.trim();
+    if (label.includes('Настройки')) {
+      // Скрываем все соседние экраны вкладок, кроме шапки и самого окна настроек
+      Array.from(settingsEl.parentElement.children).forEach(function(child) {
+        if (child !== settingsEl && child.id && child.id.startsWith('page-')) {
+          child.style.display = 'none';
+        }
+      });
       settingsEl.style.display = 'block';
       settingsEl.classList.remove('animate-tab');
       void settingsEl.offsetWidth;
       settingsEl.classList.add('animate-tab');
-    } else if (['Магазин', 'Корзина', 'Промокоды', 'Профиль'].includes(text) && navItem.getBoundingClientRect().top > window.innerHeight * 0.7) {
-      // Если нажали любую другую вкладку в нижнем меню — прячем Настройки
+    } else if (label.includes('Магазин') || label.includes('Корзина') || label.includes('Промокоды') || label.includes('Профиль')) {
       settingsEl.style.display = 'none';
     }
-  });
+  }, true);
 })();
 </script>
 
