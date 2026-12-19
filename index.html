@@ -1206,11 +1206,7 @@ function resetAuth() {
     meta.id = 'stark-promo-meta';
     meta.className = 'stark-promo-meta';
 
-    let leftCount = localStorage.getItem('stark_promo_left');
-    if (!leftCount) {
-      leftCount = 15;
-      localStorage.setItem('stark_promo_left', leftCount);
-    }
+        const leftCount = 15;
 
     meta.innerHTML = `
       <span class="stark-timer-badge">⏳ До конца: <b id="stark-countdown">04:59:59</b></span>
