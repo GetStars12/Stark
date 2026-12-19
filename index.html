@@ -1264,6 +1264,183 @@ function resetAuth() {
   }
 })();
 </script>
+<!-- === ФИНАЛЬНЫЕ ПРАВКИ STARK: КАК ЭТО РАБОТАЕТ, ПРОФИЛЬ И АНИМАЦИЯ НАСТРОЕК === -->
+<style>
+  .stark-how-card {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 16px;
+    padding: 16px;
+    margin: 16px 0 80px 0;
+    font-family: inherit;
+  }
+  .stark-how-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: #ffd54f;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .stark-how-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .stark-how-step:last-child {
+    margin-bottom: 0;
+  }
+  .stark-step-num {
+    min-width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #ff2a85, #8a2be2);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 2px;
+  }
+  .stark-step-text b {
+    display: block;
+    font-size: 14px;
+    color: #ffffff;
+    margin-bottom: 2px;
+  }
+  .stark-step-text span {
+    font-size: 12px;
+    color: #a0a0b5;
+    line-height: 1.4;
+    display: block;
+  }
+  @keyframes starkFadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .settings-animate > div,
+  .settings-animate .card {
+    animation: starkFadeUp 0.35s ease forwards;
+  }
+</style>
+
+<script>
+(function applyFinalPolish() {
+  // 1. Красивая карточка «Как это работает»
+  const headings = Array.from(document.querySelectorAll('h1, h2, h3, div, p'));
+  const howTitle = headings.find(el => el.textContent.trim() === 'Как это работает');
+
+  if (howTitle && howTitle.parentElement && !document.getElementById('stark-how-styled')) {
+    let next = howTitle.nextElementSibling;
+    while (next && !next.classList.contains('bottom-bar')) {
+      const toHide = next;
+      next = next.nextElementSibling;
+      if (toHide.textContent.includes('Укажите @username') ||
+          toHide.textContent.includes('Выберите и оплатите') ||
+          toHide.textContent.includes('Получите за') ||
+          ['1', '2', '3'].includes(toHide.textContent.trim())) {
+        toHide.style.display = 'none';
+      }
+    }
+    howTitle.style.display = 'none';
+
+    const card = document.createElement('div');
+    card.id = 'stark-how-styled';
+    card.className = 'stark-how-card';
+    card.innerHTML = `
+      <div class="stark-how-title">🚀 Как это работает</div>
+      <div class="stark-how-step">
+        <div class="stark-step-num">1</div>
+        <div class="stark-step-text">
+          <b>Укажите @username</b>
+          <span>Введите ваш ник в Telegram без ошибок — пароль от аккаунта не нужен.</span>
+        </div>
+      </div>
+      <div class="stark-how-step">
+        <div class="stark-step-num">2</div>
+        <div class="stark-step-text">
+          <b>Выберите и оплатите</b>
+          <span>Подберите нужное число Stars или срок Premium и оплатите удобным способом.</span>
+        </div>
+      </div>
+      <div class="stark-how-step">
+        <div class="stark-step-num">3</div>
+        <div class="stark-step-text">
+          <b>Получите за 5–15 минут</b>
+          <span>После проверки оплаты администратор сразу отправит Stars или подписку на ваш аккаунт.</span>
+        </div>
+      </div>
+    `;
+    howTitle.insertAdjacentElement('beforebegin', card);
+  }
+
+  // 2. Разблокировка поля телефона и сохранение профиля
+  const profileInputs = Array.from(document.querySelectorAll('#profile-screen input, .profile input'));
+  profileInputs.forEach(inp => {
+    inp.removeAttribute('readonly');
+    inp.removeAttribute('disabled');
+    inp.style.pointerEvents = 'auto';
+    inp.style.color = '#ffffff';
+  });
+
+  const phoneInput = profileInputs.find(i => i.type === 'tel' || (i.previousElementSibling && i.previousElementSibling.textContent.includes('телефона')));
+  const nickInput = profileInputs.find(i => i.placeholder && i.placeholder.includes('@username'));
+  const mailInput = profileInputs.find(i => i.type === 'email' || (i.placeholder && i.placeholder.includes('mail')));
+
+  if (phoneInput) {
+    phoneInput.placeholder = '+7 (999) 000-00-00';
+    if (localStorage.getItem('stark_prof_phone')) phoneInput.value = localStorage.getItem('stark_prof_phone');
+  }
+  if (nickInput && localStorage.getItem('stark_prof_nick')) {
+    nickInput.value = localStorage.getItem('stark_prof_nick');
+  }
+  if (mailInput && (localStorage.getItem('stark_prof_mail') || localStorage.getItem('stark_user_email'))) {
+    mailInput.value = localStorage.getItem('stark_prof_mail') || localStorage.getItem('stark_user_email');
+  }
+
+  const allBtns = Array.from(document.querySelectorAll('button'));
+  const saveBtn = allBtns.find(b => b.textContent.includes('Сохранить профиль'));
+  if (saveBtn) {
+    saveBtn.addEventListener('click', function() {
+      if (phoneInput) localStorage.setItem('stark_prof_phone', phoneInput.value.trim());
+      if (nickInput) localStorage.setItem('stark_prof_nick', nickInput.value.trim());
+      if (mailInput) localStorage.setItem('stark_prof_mail', mailInput.value.trim());
+
+      const origText = saveBtn.textContent;
+      saveBtn.textContent = '✅ Профиль сохранён!';
+      setTimeout(() => { saveBtn.textContent = origText; }, 2000);
+    });
+  }
+
+  const logoutBtn = allBtns.find(b => b.textContent.includes('Выйти из аккаунта'));
+  if (logoutBtn) {
+    logoutBtn.addEventListener('click', function() {
+      localStorage.removeItem('stark_user_email');
+      const authScreen = document.getElementById('auth-screen');
+      const profileScreen = document.getElementById('profile-screen');
+      if (profileScreen) profileScreen.classList.add('hidden');
+      if (authScreen) authScreen.classList.remove('hidden');
+    });
+  }
+
+  // 3. Анимация вкладки «Настройки»
+  const navItems = Array.from(document.querySelectorAll('button, div, a'));
+  const settingsTabBtn = navItems.find(el => el.textContent.trim() === 'Настройки');
+  if (settingsTabBtn) {
+    settingsTabBtn.addEventListener('click', function() {
+      const settingsSection = document.getElementById('settings-screen') || document.getElementById('tab-settings') || document.querySelector('[id*="setting"]');
+      if (settingsSection) {
+        settingsSection.classList.remove('settings-animate');
+        void settingsSection.offsetWidth;
+        settingsSection.classList.add('settings-animate');
+      }
+    });
+  }
+})();
+</script>
 
 
 </body>
