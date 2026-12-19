@@ -1534,13 +1534,11 @@ setTimeout(function() {
 }, 1500);
 </script>
 
-
 <script>
 (function setupSettingsAndControls() {
   const settingsEl = document.getElementById('page-settings');
   if (!settingsEl) return;
 
-  // Находим все экраны вкладок
   const allPages = Array.from(document.querySelectorAll('[id^="page-"], #auth-screen, #profile-screen'));
 
   function showOnlyTab(targetType) {
@@ -1571,28 +1569,52 @@ setTimeout(function() {
     }
   }
 
-  // По умолчанию при старте прячем Настройки
   settingsEl.style.display = '';
   settingsEl.classList.add('hidden');
 
-  // Переключение вкладок по нижнему меню
   document.addEventListener('click', function(e) {
-    const btn = e.target.closest('button, a, [onclick], .nav-item, .tab-btn') || e.target.parentElement;
-    if (!btn || btn.getBoundingClientRect().top < window.innerHeight * 0.75) return;
+    const btn = e.target.closest('.nav-item');
+    if (!btn) return;
 
     const label = btn.textContent.trim();
-    if (label.includes('Настройки')) showOnlyTab('settings');
-    else if (label.includes('Магазин')) showOnlyTab('shop');
-    else if (label.includes('Корзина')) showOnlyTab('cart');
-    else if (label.includes('Промокоды')) showOnlyTab('promo');
-    else if (label.includes('Профиль')) showOnlyTab('profile');
+    if (label.includes('Настройки') || label.includes('Settings')) showOnlyTab('settings');
+    else if (label.includes('Магазин') || label.includes('Shop')) showOnlyTab('shop');
+    else if (label.includes('Корзина') || label.includes('Cart')) showOnlyTab('cart');
+    else if (label.includes('Промокоды') || label.includes('Promo')) showOnlyTab('promo');
+    else if (label.includes('Профиль') || label.includes('Profile')) showOnlyTab('profile');
   }, true);
 
-  // Восстанавливаем работу Светлой темы, Снега и Языка в Настройках
-  const selects = settingsEl.querySelectorAll('select');
+  // 1. Язык приложения (#langSelect)
+  const langSelect = document.getElementById('langSelect');
+  if (langSelect) {
+    const dictEn = {
+      nav_shop: 'Shop', nav_cart: 'Cart', nav_promo: 'Promo', nav_profile: 'Profile', nav_settings: 'Settings',
+      settings_title: 'Settings', lang_label: 'App Language', lang_sub: 'Choose interface language',
+      theme_label: 'Light Theme', theme_sub: 'Switch between dark and light',
+      snow_label: 'New Year Snow', snow_sub: 'Snowflakes animation on screen'
+    };
+    const dictRu = {
+      nav_shop: 'Магазин', nav_cart: 'Корзина', nav_promo: 'Промокоды', nav_profile: 'Профиль', nav_settings: 'Настройки',
+      settings_title: 'Настройки', lang_label: 'Язык приложения', lang_sub: 'Выберите язык интерфейса',
+      theme_label: 'Светлая тема', theme_sub: 'Переключить между чёрной и белой',
+      snow_label: 'Новогодний снег', snow_sub: 'Анимация снежинок на экране'
+    };
+
+    langSelect.addEventListener('change', function() {
+      const isEn = this.value === 'en';
+      if (typeof setLanguage === 'function') setLanguage(this.value);
+      if (typeof changeLanguage === 'function') changeLanguage(this.value);
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (isEn && dictEn[key]) el.textContent = dictEn[key];
+        if (!isEn && dictRu[key]) el.textContent = dictRu[key];
+      });
+    });
+  }
+
   const checkboxes = settingsEl.querySelectorAll('input[type="checkbox"]');
 
-  // Светлая тема (первый тумблер)
+  // 2. Светлая тема
   if (checkboxes[0]) {
     checkboxes[0].addEventListener('change', function() {
       document.body.classList.toggle('light-theme', this.checked);
@@ -1601,11 +1623,16 @@ setTimeout(function() {
     });
   }
 
-  // Новогодний снег (второй тумблер)
+  // 3. Новогодний снег (скрываем все снежинки через CSS)
+  const snowStyle = document.createElement('style');
+  snowStyle.id = 'stark-snow-toggle-style';
+  document.head.appendChild(snowStyle);
+
   if (checkboxes[1]) {
     checkboxes[1].addEventListener('change', function() {
-      const snow = document.getElementById('snow-container') || document.querySelector('.snowflakes, canvas');
-      if (snow) snow.style.display = this.checked ? '' : 'none';
+      snowStyle.textContent = this.checked
+        ? ''
+        : '.snowflake, .snow, [class*="snow"] { display: none !important; opacity: 0 !important; }';
     });
   }
 })();
