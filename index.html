@@ -1536,39 +1536,81 @@ setTimeout(function() {
 
 
 <script>
-(function setupSettingsOnlyOnTab() {
+(function setupSettingsAndControls() {
   const settingsEl = document.getElementById('page-settings');
   if (!settingsEl) return;
 
-  settingsEl.style.display = 'none';
+  // Находим все экраны вкладок
+  const allPages = Array.from(document.querySelectorAll('[id^="page-"], #auth-screen, #profile-screen'));
 
-  document.addEventListener('click', function(e) {
-    // Ищем родительскую кнопку нижнего меню (обычно <button> или элемент с классом nav-item / tab)
-    const btn = e.target.closest('button, a, [onclick], .nav-item, .tab-btn') || e.target.parentElement;
-    if (!btn) return;
+  function showOnlyTab(targetType) {
+    allPages.forEach(p => {
+      p.style.display = '';
+      p.classList.add('hidden');
+    });
 
-    const rect = btn.getBoundingClientRect();
-    // Проверяем, что нажатие произошло именно в нижней панели навигации
-    if (rect.top < window.innerHeight * 0.75) return;
-
-    const label = btn.textContent.trim();
-    if (label.includes('Настройки')) {
-      // Скрываем все соседние экраны вкладок, кроме шапки и самого окна настроек
-      Array.from(settingsEl.parentElement.children).forEach(function(child) {
-        if (child !== settingsEl && child.id && child.id.startsWith('page-')) {
-          child.style.display = 'none';
-        }
-      });
-      settingsEl.style.display = 'block';
-      settingsEl.classList.remove('animate-tab');
+    if (targetType === 'settings') {
+      settingsEl.classList.remove('hidden', 'animate-tab');
       void settingsEl.offsetWidth;
       settingsEl.classList.add('animate-tab');
-    } else if (label.includes('Магазин') || label.includes('Корзина') || label.includes('Промокоды') || label.includes('Профиль')) {
-      settingsEl.style.display = 'none';
+    } else if (targetType === 'shop') {
+      const shop = document.getElementById('page-shop') || document.getElementById('page-store') || document.getElementById('page-main');
+      if (shop) shop.classList.remove('hidden');
+    } else if (targetType === 'cart') {
+      const cart = document.getElementById('page-cart');
+      if (cart) cart.classList.remove('hidden');
+    } else if (targetType === 'promo') {
+      const promo = document.getElementById('page-promo');
+      if (promo) promo.classList.remove('hidden');
+    } else if (targetType === 'profile') {
+      const isLogged = !!localStorage.getItem('stark_user_email');
+      const auth = document.getElementById('auth-screen');
+      const prof = document.getElementById('profile-screen');
+      if (isLogged && prof) prof.classList.remove('hidden');
+      else if (auth) auth.classList.remove('hidden');
     }
+  }
+
+  // По умолчанию при старте прячем Настройки
+  settingsEl.style.display = '';
+  settingsEl.classList.add('hidden');
+
+  // Переключение вкладок по нижнему меню
+  document.addEventListener('click', function(e) {
+    const btn = e.target.closest('button, a, [onclick], .nav-item, .tab-btn') || e.target.parentElement;
+    if (!btn || btn.getBoundingClientRect().top < window.innerHeight * 0.75) return;
+
+    const label = btn.textContent.trim();
+    if (label.includes('Настройки')) showOnlyTab('settings');
+    else if (label.includes('Магазин')) showOnlyTab('shop');
+    else if (label.includes('Корзина')) showOnlyTab('cart');
+    else if (label.includes('Промокоды')) showOnlyTab('promo');
+    else if (label.includes('Профиль')) showOnlyTab('profile');
   }, true);
+
+  // Восстанавливаем работу Светлой темы, Снега и Языка в Настройках
+  const selects = settingsEl.querySelectorAll('select');
+  const checkboxes = settingsEl.querySelectorAll('input[type="checkbox"]');
+
+  // Светлая тема (первый тумблер)
+  if (checkboxes[0]) {
+    checkboxes[0].addEventListener('change', function() {
+      document.body.classList.toggle('light-theme', this.checked);
+      document.body.style.background = this.checked ? '#f4f4f8' : '';
+      document.body.style.color = this.checked ? '#111118' : '';
+    });
+  }
+
+  // Новогодний снег (второй тумблер)
+  if (checkboxes[1]) {
+    checkboxes[1].addEventListener('change', function() {
+      const snow = document.getElementById('snow-container') || document.querySelector('.snowflakes, canvas');
+      if (snow) snow.style.display = this.checked ? '' : 'none';
+    });
+  }
 })();
 </script>
+
 
 
 </body>
