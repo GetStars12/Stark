@@ -1763,6 +1763,133 @@ setTimeout(function() {
   });
 })();
 </script>
+<!-- === ПРЕМИУМ ДИЗАЙН-АПГРЕЙД STARK 2027 === -->
+<style>
+  /* 1. Глубокий космический фон с мягким неоновым свечением */
+  body:not(.light-theme) {
+    background:
+      radial-gradient(circle at 15% 10%, rgba(138, 43, 226, 0.22), transparent 40%),
+      radial-gradient(circle at 85% 30%, rgba(255, 42, 133, 0.16), transparent 45%),
+      radial-gradient(circle at 50% 85%, rgba(88, 28, 135, 0.2), transparent 50%),
+      #09090f !important;
+    background-attachment: fixed !important;
+  }
+
+  /* 2. Премиальный заголовок STARK с золотисто-неоновым сиянием */
+  header h1, .header-title, [class*="logo"] {
+    text-shadow: 0 0 24px rgba(255, 213, 79, 0.35), 0 2px 10px rgba(0, 0, 0, 0.6);
+    letter-spacing: 1px;
+  }
+
+  /* 3. Стеклянные карточки (Glassmorphism) для всех блоков */
+  body:not(.light-theme) .box,
+  body:not(.light-theme) .card,
+  body:not(.light-theme) .stark-how-card,
+  body:not(.light-theme) .achievements-box,
+  body:not(.light-theme) [class*="banner"],
+  body:not(.light-theme) [class*="promo"] {
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.065), rgba(255, 255, 255, 0.02)) !important;
+    backdrop-filter: blur(16px) !important;
+    -webkit-backdrop-filter: blur(16px) !important;
+    border: 1px solid rgba(255, 255, 255, 0.11) !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.22) !important;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45) !important;
+    border-radius: 20px !important;
+  }
+
+  /* 4. Карточки товаров с объёмом, свечением и плавным откликом */
+  body:not(.light-theme) .grid > div,
+  body:not(.light-theme) .stars-grid > div,
+  body:not(.light-theme) .package-card,
+  body:not(.light-theme) [onclick*="select"] {
+    background: linear-gradient(160deg, rgba(32, 30, 48, 0.85), rgba(18, 17, 28, 0.92)) !important;
+    border: 1px solid rgba(255, 255, 255, 0.09) !important;
+    border-radius: 20px !important;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4) !important;
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease, box-shadow 0.22s ease !important;
+  }
+
+  body:not(.light-theme) .grid > div.active,
+  body:not(.light-theme) .stars-grid > div.active,
+  body:not(.light-theme) .package-card.active,
+  body:not(.light-theme) [onclick*="select"].active {
+    background: linear-gradient(145deg, rgba(255, 42, 133, 0.22), rgba(138, 43, 226, 0.25)) !important;
+    border: 1.5px solid #ff4da6 !important;
+    box-shadow: 0 0 25px rgba(255, 42, 133, 0.35), inset 0 0 15px rgba(255, 213, 79, 0.1) !important;
+    transform: translateY(-2px) scale(1.015) !important;
+  }
+
+  /* Золотое свечение для иконок звёзд */
+  .grid > div img, .grid > div svg, .package-card img {
+    filter: drop-shadow(0 0 10px rgba(255, 204, 0, 0.45));
+  }
+
+  /* 5. Стильные поля ввода с неоновой подсветкой при фокусе */
+  body:not(.light-theme) input[type="text"],
+  body:not(.light-theme) input[type="email"],
+  body:not(.light-theme) input[type="tel"],
+  body:not(.light-theme) input[type="number"] {
+    background: rgba(12, 12, 20, 0.75) !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    border-radius: 14px !important;
+    color: #ffffff !important;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease !important;
+  }
+  body:not(.light-theme) input:focus {
+    outline: none !important;
+    border-color: #c084fc !important;
+    box-shadow: 0 0 16px rgba(168, 85, 247, 0.35) !important;
+  }
+
+  /* 6. Кнопки с живым градиентом и бегущим бликом */
+  .buy-btn, .btn-primary, button[onclick*="sendEmailCode"], button[onclick*="verifyEmailCode"] {
+    background: linear-gradient(135deg, #ff2a85 0%, #9333ea 55%, #6366f1 100%) !important;
+    border: none !important;
+    border-radius: 16px !important;
+    box-shadow: 0 6px 22px rgba(217, 70, 239, 0.4) !important;
+    position: relative !important;
+    overflow: hidden !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.3px !important;
+    transition: transform 0.18s ease, box-shadow 0.18s ease !important;
+  }
+  .buy-btn:active, .btn-primary:active {
+    transform: scale(0.96) !important;
+  }
+  .buy-btn::after {
+    content: "";
+    position: absolute;
+    top: -50%;
+    left: -60%;
+    width: 40%;
+    height: 200%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.32), transparent);
+    transform: rotate(25deg);
+    animation: starkBtnShine 3.8s infinite;
+  }
+  @keyframes starkBtnShine {
+    0% { left: -60%; }
+    25% { left: 130%; }
+    100% { left: 130%; }
+  }
+
+  /* 7. Стеклянная нижняя панель покупки и навигации */
+  body:not(.light-theme) .checkout-bar {
+    background: rgba(16, 15, 26, 0.85) !important;
+    backdrop-filter: blur(18px) !important;
+    -webkit-backdrop-filter: blur(18px) !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
+  }
+  body:not(.light-theme) .nav-bar {
+    background: rgba(11, 10, 18, 0.92) !important;
+    backdrop-filter: blur(20px) !important;
+    -webkit-backdrop-filter: blur(20px) !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.1) !important;
+  }
+  .nav-item.active {
+    text-shadow: 0 0 12px rgba(255, 42, 133, 0.6);
+  }
+</style>
 
 </body>
 </html>
