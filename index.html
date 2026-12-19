@@ -1204,18 +1204,23 @@ function resetAuth() {
     `;
     promoBanner.appendChild(meta);
 
-    function updateCountdown() {
+        function updateCountdown() {
       const now = new Date();
-      const endOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59);
-      const diff = Math.max(0, Math.floor((endOfDay - now) / 1000));
-      const h = String(Math.floor(diff / 3600)).padStart(2, '0');
+      // Конец акции: 31 декабря 2026 года в 23:59:59 (через 12 дней)
+      const endOfPromo = new Date(2027, 0, 2, 23, 59, 59);
+      const diff = Math.max(0, Math.floor((endOfPromo - now) / 1000));
+
+      const d = Math.floor(diff / 86400);
+      const h = String(Math.floor((diff % 86400) / 3600)).padStart(2, '0');
       const m = String(Math.floor((diff % 3600) / 60)).padStart(2, '0');
       const s = String(diff % 60).padStart(2, '0');
+
       const timerEl = document.getElementById('stark-countdown');
-      if (timerEl) timerEl.textContent = `${h}:${m}:${s}`;
+      if (timerEl) timerEl.textContent = `${d}д ${h}:${m}:${s}`;
     }
     updateCountdown();
     setInterval(updateCountdown, 1000);
+
   }
 
   // 2. ДОСТИЖЕНИЯ И БОНУСЫ В ПРОФИЛЕ
