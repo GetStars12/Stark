@@ -758,7 +758,6 @@ body.light-theme .success-details { background: #f4f4f5; }
     </div>
   </div>
 </div>
-  </div>
 
 
   <div class="checkout-bar" id="checkout-bar">
@@ -1536,6 +1535,19 @@ setTimeout(function() {
 </script>
 
 
+<script>
+(function fixSettingsTab() {
+  const settingsPage = document.getElementById('page-settings');
+  // Находим любую соседнюю вкладку (например, страницу профиля или корзины)
+  const siblingPage = document.getElementById('page-profile') || document.getElementById('page-cart') || document.getElementById('page-promo');
+
+  if (settingsPage && siblingPage && settingsPage.parentElement !== siblingPage.parentElement) {
+    // Возвращаем Настройки в общий контейнер всех вкладок и скрываем по умолчанию
+    siblingPage.parentElement.appendChild(settingsPage);
+    settingsPage.style.display = 'none';
+  }
+})();
+</script>
 
 </body>
 </html>
