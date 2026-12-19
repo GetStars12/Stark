@@ -665,13 +665,7 @@ body.light-theme .success-details { background: #f4f4f5; }
           </div>
         </div>
 
-            <div class="box" style="display: flex; justify-content: space-between; align-items: center;">
-        <div>
-          <div style="font-size: 15px; font-weight: 700;">🎄 Новогодняя музыка</div>
-          <div style="font-size: 12px; color: #a1a1aa; margin-top: 2px;">Тихая фоновая мелодия</div>
-        </div>
-        <button id="music-toggle" class="btn btn-secondary btn-small" style="min-width: 115px;">🔇 Выкл</button>
-      </div>
+            
 <div class="box">
         <div style="font-size: 15px; font-weight: 700; margin-bottom: 10px;">⚙️ Личные данные</div>
         <div class="label">Никнейм:<div id="slot-prof-nick"></div></div>
@@ -712,7 +706,8 @@ body.light-theme .success-details { background: #f4f4f5; }
     </div>
   </div>
     <!-- Экран Настроек -->
-        <div id="page-settings" style="display: none;">
+        <div id="page-settings" class="animate-tab" style="display: none...
+
       <div class="box">
         <div style="font-size: 18px; font-weight: 800; margin-bottom: 12px;" data-i18n="settings_title">⚙️ Настройки</div>
 
@@ -752,6 +747,14 @@ body.light-theme .success-details { background: #f4f4f5; }
           </label>
         </div>
       </div>
+              <div class="box" style="display:flex; justify-content:space-between; align-items:center; margin-top:12px;">
+      <div>
+        <div style="font-size: 15px; font-weight: 700;">🎄 Новогодняя музыка</div>
+        <div style="font-size: 12px; color: #a1a1aa;">Тихая фоновая мелодия</div>
+      </div>
+      <button id="music-toggle" class="btn btn-small" onclick="toggleMusic()">ВКЛ</button>
+    </div>
+
     </div>
 
   <div class="checkout-bar" id="checkout-bar">
