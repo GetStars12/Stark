@@ -1114,6 +1114,141 @@ function resetAuth() {
   document.getElementById('step-email').classList.remove('hidden');
 }
 </script>
+<!-- === ФИШКИ STARK: ТАЙМЕР, ОСТАТОК ПО АКЦИИ И ДОСТИЖЕНИЯ === -->
+<style>
+  .stark-promo-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed rgba(255, 255, 255, 0.15);
+    font-size: 12px;
+    flex-wrap: wrap;
+  }
+  .stark-timer-badge {
+    background: rgba(255, 42, 133, 0.2);
+    border: 1px solid rgba(255, 42, 133, 0.5);
+    color: #ff85b3;
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-weight: 600;
+  }
+  .stark-left-badge {
+    background: rgba(255, 193, 7, 0.15);
+    border: 1px solid rgba(255, 193, 7, 0.4);
+    color: #ffd54f;
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-weight: 600;
+  }
+  .achievements-box {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 14px;
+    padding: 14px;
+    margin: 14px 0;
+  }
+  .ach-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .ach-item {
+    background: rgba(0, 0, 0, 0.35);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    padding: 8px 6px;
+    text-align: center;
+    font-size: 11px;
+    opacity: 0.55;
+    transition: 0.3s;
+  }
+  .ach-item.unlocked {
+    opacity: 1;
+    border-color: #4cd964;
+    background: rgba(76, 217, 100, 0.12);
+  }
+  .ach-icon {
+    font-size: 20px;
+    display: block;
+    margin-bottom: 4px;
+  }
+</style>
+
+<script>
+(function initStarkFeatures() {
+  const allBlocks = Array.from(document.querySelectorAll('div, section'));
+
+  // 1. ТАЙМЕР И ИНДИКАТОР «ОСТАЛОСЬ ПО АКЦИИ»
+  const promoBanner = allBlocks.find(el =>
+    el.textContent && el.textContent.includes('Новогодняя акция') && el.children.length > 0 && el.textContent.length < 350
+  );
+
+  if (promoBanner && !document.getElementById('stark-promo-meta')) {
+    const meta = document.createElement('div');
+    meta.id = 'stark-promo-meta';
+    meta.className = 'stark-promo-meta';
+
+    let leftCount = localStorage.getItem('stark_promo_left');
+    if (!leftCount) {
+      leftCount = 14;
+      localStorage.setItem('stark_promo_left', leftCount);
+    }
+
+    meta.innerHTML = `
+      <span class="stark-timer-badge">⏳ До конца: <b id="stark-countdown">04:59:59</b></span>
+      <span class="stark-left-badge">🔥 Осталось: <b id="stark-left-count">${leftCount}</b> шт.</span>
+    `;
+    promoBanner.appendChild(meta);
+
+    function updateCountdown() {
+      const now = new Date();
+      const endOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59);
+      const diff = Math.max(0, Math.floor((endOfDay - now) / 1000));
+      const h = String(Math.floor(diff / 3600)).padStart(2, '0');
+      const m = String(Math.floor((diff % 3600) / 60)).padStart(2, '0');
+      const s = String(diff % 60).padStart(2, '0');
+      const timerEl = document.getElementById('stark-countdown');
+      if (timerEl) timerEl.textContent = `${h}:${m}:${s}`;
+    }
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+  }
+
+  // 2. ДОСТИЖЕНИЯ И БОНУСЫ В ПРОФИЛЕ
+  const profileBlock = allBlocks.find(el =>
+    el.textContent && el.textContent.includes('Статус: Новичок') && el.textContent.length < 400
+  );
+
+  if (profileBlock && !document.getElementById('stark-achievements')) {
+    const ach = document.createElement('div');
+    ach.id = 'stark-achievements';
+    ach.className = 'achievements-box';
+    ach.innerHTML = `
+      <div style="font-weight:700; font-size:14px; color:#fff;">🏆 Достижения и бонусы</div>
+      <div style="font-size:11px; color:#a0a0b5; margin-top:2px;">Открывайте награды за покупки в STARK</div>
+      <div class="ach-grid">
+        <div class="ach-item unlocked" id="ach-1">
+          <span class="ach-icon">🎄</span>
+          <b>Гость 2027</b><br>Старт в STARK
+        </div>
+        <div class="ach-item" id="ach-2">
+          <span class="ach-icon">⭐</span>
+          <b>Первый заказ</b><br>+5⭐ к след. покупке
+        </div>
+        <div class="ach-item" id="ach-3">
+          <span class="ach-icon">👑</span>
+          <b>VIP Stark</b><br>Заказ от 500⭐
+        </div>
+      </div>
+    `;
+    profileBlock.insertAdjacentElement('afterend', ach);
+  }
+})();
+</script>
 
 
 </body>
