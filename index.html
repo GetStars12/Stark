@@ -1536,18 +1536,33 @@ setTimeout(function() {
 
 
 <script>
-(function fixSettingsTab() {
-  const settingsPage = document.getElementById('page-settings');
-  // Находим любую соседнюю вкладку (например, страницу профиля или корзины)
-  const siblingPage = document.getElementById('page-profile') || document.getElementById('page-cart') || document.getElementById('page-promo');
+(function setupSettingsOnlyOnTab() {
+  const settingsEl = document.getElementById('page-settings');
+  if (!settingsEl) return;
 
-  if (settingsPage && siblingPage && settingsPage.parentElement !== siblingPage.parentElement) {
-    // Возвращаем Настройки в общий контейнер всех вкладок и скрываем по умолчанию
-    siblingPage.parentElement.appendChild(settingsPage);
-    settingsPage.style.display = 'none';
-  }
+  // Сразу скрываем Настройки при загрузке сайта
+  settingsEl.style.display = 'none';
+
+  // Перехватываем клики по нижнему меню
+  document.addEventListener('click', function(e) {
+    const navItem = e.target.closest('button, a, div');
+    if (!navItem) return;
+
+    const text = navItem.textContent.trim();
+    // Если нажали на "Настройки" в меню — показываем блок с анимацией
+    if (text === 'Настройки' && navItem.getBoundingClientRect().top > window.innerHeight * 0.7) {
+      settingsEl.style.display = 'block';
+      settingsEl.classList.remove('animate-tab');
+      void settingsEl.offsetWidth;
+      settingsEl.classList.add('animate-tab');
+    } else if (['Магазин', 'Корзина', 'Промокоды', 'Профиль'].includes(text) && navItem.getBoundingClientRect().top > window.innerHeight * 0.7) {
+      // Если нажали любую другую вкладку в нижнем меню — прячем Настройки
+      settingsEl.style.display = 'none';
+    }
+  });
 })();
 </script>
+
 
 </body>
 </html>
