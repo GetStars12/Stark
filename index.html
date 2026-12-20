@@ -2629,78 +2629,243 @@ setTimeout(function() {
           const promoInp = document.querySelector('#slot-promo input, #page-promo input');
           if (promoInp) {
             promoInp.value = prize;
-            promoInp.dispatchEvent(new Event('input', { bubbles: true }));
-          }
-        };
-      });
+<!-- === ЭТАП 2: ЦВЕТА, ЯЗЫК, ЗВУКИ, СКЕЛЕТОН И ЭКРАН «СПАСИБО ЗА ПОКУПКУ» === -->
+<style>
+  @keyframes starkCartBounce {
+    0% { transform: scale(1); }
+    30% { transform: scale(1.32) rotate(-10deg); }
+    60% { transform: scale(0.92) rotate(6deg); }
+    100% { transform: scale(1) rotate(0deg); }
+  }
+  .stark-cart-anim {
+    animation: starkCartBounce 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes starkShimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+  .stark-skeleton-box {
+    border-radius: 16px;
+    background: linear-gradient(90deg, rgba(255,255,255,0.04) 25%, rgba(255,255,255,0.12) 50%, rgba(255,255,255,0.04) 75%);
+    background-size: 200% 100%;
+    animation: starkShimmer 0.9s infinite linear;
+  }
+
+  /* Цветовые схемы */
+  body.theme-gold .tab.active,
+  body.theme-gold .btn:not(.btn-secondary),
+  body.theme-gold .buy-btn {
+    background: linear-gradient(90deg, #f59e0b, #d97706) !important;
+  }
+  body.theme-gold .nav-item.active { color: #fbbf24 !important; }
+  body.theme-gold .card.selected { border-color: #fbbf24 !important; }
+
+  body.theme-cyber .tab.active,
+  body.theme-cyber .btn:not(.btn-secondary),
+  body.theme-cyber .buy-btn {
+    background: linear-gradient(90deg, #06b6d4, #3b82f6) !important;
+  }
+  body.theme-cyber .nav-item.active { color: #38bdf8 !important; }
+  body.theme-cyber .card.selected { border-color: #38bdf8 !important; }
+
+  body.theme-emerald .tab.active,
+  body.theme-emerald .btn:not(.btn-secondary),
+  body.theme-emerald .buy-btn {
+    background: linear-gradient(90deg, #10b981, #059669) !important;
+  }
+  body.theme-emerald .nav-item.active { color: #34d399 !important; }
+  body.theme-emerald .card.selected { border-color: #34d399 !important; }
+</style>
+
+<script>
+  (function initStarkPackTwo() {
+    // 1. ЗВУКОВЫЕ ЭФФЕКТЫ ИНТЕРФЕЙСА (Web Audio API)
+    let soundEnabled = localStorage.getItem('stark_sound') !== 'off';
+    let audioCtx = null;
+
+    function playTone(type) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        const now = audioCtx.currentTime;
+        if (type === 'cart') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(880, now + 0.14);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+          osc.start(now);
+          osc.stop(now + 0.16);
+        } else {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(420, now);
+          gain.gain.setValueAtTime(0.04, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+          osc.start(now);
+          osc.stop(now + 0.06);
+        }
+      } catch (e) {}
     }
 
-    // 3. АНИМИРОВАННАЯ ИКОНКА КОРЗИНЫ ПРИ ДОБАВЛЕНИИ
-    function bindCartBounce() {
-      document.addEventListener('click', (e) => {
-        const btn = e.target.closest('button, .buy-btn');
-        if (!btn) return;
-        const txt = (btn.textContent || '').toLowerCase();
-        if (txt.includes('корзин') || txt.includes('купить')) {
-          const navItems = document.querySelectorAll('.nav-item');
-          navItems.forEach(item => {
-            if ((item.textContent || '').toLowerCase().includes('корзин')) {
-              const icon = item.querySelector('.nav-icon') || item;
-              icon.classList.remove('stark-cart-anim');
-              void icon.offsetWidth;
-              icon.classList.add('stark-cart-anim');
+    // 2. СЛОВАРЬ ДЛЯ ПЕРЕКЛЮЧЕНИЯ ЯЗЫКА (RU / EN / UA / KZ)
+    const DICT = {
+      ru: {
+        sub: 'Новогодний магазин Telegram Stars & Premium',
+        userLbl: 'Ваш @username получателя:',
+        addCart: '+ В корзину',
+        navShop: 'Магазин',
+        navCart: 'Корзина',
+        navPromo: 'Промокоды',
+        navProf: 'Профиль',
+        navSet: 'Настройки'
+      },
+      en: {
+        sub: 'New Year Telegram Stars & Premium Store',
+        userLbl: 'Recipient @username:',
+        addCart: '+ Add to cart',
+        navShop: 'Shop',
+        navCart: 'Cart',
+        navPromo: 'Promo',
+        navProf: 'Profile',
+        navSet: 'Settings'
+      },
+      ua: {
+        sub: 'Новорічний магазин Telegram Stars & Premium',
+        userLbl: 'Ваш @username отримувача:',
+        addCart: '+ У кошик',
+        navShop: 'Магазин',
+        navCart: 'Кошик',
+        navPromo: 'Промокоди',
+        navProf: 'Профіль',
+        navSet: 'Налаштування'
+      },
+      kz: {
+        sub: 'Жаңа жылдық Telegram Stars & Premium дүкені',
+        userLbl: 'Алушының @username:',
+        addCart: '+ Себетке',
+        navShop: 'Дүкен',
+        navCart: 'Себет',
+        navPromo: 'Промокодтар',
+        navProf: 'Профиль',
+        navSet: 'Баптаулар'
+      }
+    };
+
+    function applyLang(lang) {
+      const t = DICT[lang] || DICT.ru;
+      localStorage.setItem('stark_lang', lang);
+
+      const sub = document.querySelector('.subtitle');
+      if (sub) sub.textContent = t.sub;
+
+      const labels = document.querySelectorAll('#page-shop .label');
+      if (labels[0]) labels[0].textContent = t.userLbl;
+
+      const buyBtn = document.querySelector('.buy-btn');
+      if (buyBtn && buyBtn.textContent.includes('+')) buyBtn.textContent = t.addCart;
+
+      const navTexts = document.querySelectorAll('.nav-item');
+      const keys = ['navShop', 'navCart', 'navPromo', 'navProf', 'navSet'];
+      navTexts.forEach((item, idx) => {
+        if (!keys[idx]) return;
+        const icon = item.querySelector('.nav-icon');
+        if (icon && icon.nextSibling) {
+          Array.from(item.childNodes).forEach(node => {
+            if (node.nodeType === 3 && node.textContent.trim()) {
+              node.textContent = t[keys[idx]];
             }
           });
         }
       });
     }
 
-    // 4. СКЕЛЕТОН-ЗАГРУЗКА ПРИ СМЕНЕ ВКЛАДОК
-    function bindSkeletonTabs() {
-      const overlay = document.createElement('div');
-      overlay.id = 'stark-skeleton-layer';
-      overlay.style.cssText = 'display:none; position:fixed; inset:0 0 64px 0; background:#09090b; z-index:8000; padding:16px; flex-direction:column; gap:14px;';
-      overlay.innerHTML = `
-        <div class="stark-skeleton-box" style="height:44px; width:60%; margin:0 auto;"></div>
-        <div class="stark-skeleton-box" style="height:96px; width:100%;"></div>
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
-          <div class="stark-skeleton-box" style="height:120px;"></div>
-          <div class="stark-skeleton-box" style="height:120px;"></div>
-          <div class="stark-skeleton-box" style="height:120px;"></div>
-          <div class="stark-skeleton-box" style="height:120px;"></div>
+    // 3. ВЫБОР ЦВЕТОВОЙ СХЕМЫ
+    function applyColorTheme(theme) {
+      document.body.classList.remove('theme-pink', 'theme-gold', 'theme-cyber', 'theme-emerald');
+      if (theme && theme !== 'pink') {
+        document.body.classList.add('theme-' + theme);
+      }
+      localStorage.setItem('stark_accent_theme', theme);
+    }
+
+    // 4. ДОБАВЛЕНИЕ БЛОКОВ В НАСТРОЙКИ
+    function injectSettingsControls() {
+      const settingsPage = document.getElementById('page-settings');
+      if (!settingsPage || document.getElementById('stark-extra-settings')) return;
+
+      const savedTheme = localStorage.getItem('stark_accent_theme') || 'pink';
+      const savedLang = localStorage.getItem('stark_lang') || 'ru';
+
+      const box = document.createElement('div');
+      box.id = 'stark-extra-settings';
+      box.className = 'box';
+      box.innerHTML = `
+        <div style="font-size:15px; font-weight:700; margin-bottom:8px; color:#fbbf24;">🎨 Внешний вид и звук</div>
+        <div class="settings-row">
+          <div>
+            <div class="settings-label">Цветовая схема</div>
+            <div class="settings-sub">Акцент кнопок и вкладок</div>
+          </div>
+          <select id="stark-theme-select" class="lang-select">
+            <option value="pink" ${savedTheme === 'pink' ? 'selected' : ''}>🌸 Розовый неон</option>
+            <option value="gold" ${savedTheme === 'gold' ? 'selected' : ''}>👑 Золотой VIP</option>
+            <option value="cyber" ${savedTheme === 'cyber' ? 'selected' : ''}>💎 Кибер-синий</option>
+            <option value="emerald" ${savedTheme === 'emerald' ? 'selected' : ''}>🍀 Изумрудный</option>
+          </select>
+        </div>
+        <div class="settings-row">
+          <div>
+            <div class="settings-label">Язык интерфейса</div>
+            <div class="settings-sub">RU / EN / UA / KZ</div>
+          </div>
+          <select id="stark-lang-select" class="lang-select">
+            <option value="ru" ${savedLang === 'ru' ? 'selected' : ''}>🇷🇺 Русский</option>
+            <option value="en" ${savedLang === 'en' ? 'selected' : ''}>🇬🇧 English</option>
+            <option value="ua" ${savedLang === 'ua' ? 'selected' : ''}>🇺🇦 Українська</option>
+            <option value="kz" ${savedLang === 'kz' ? 'selected' : ''}>🇰🇿 Қазақша</option>
+          </select>
+        </div>
+        <div class="settings-row">
+          <div>
+            <div class="settings-label">Звуки интерфейса</div>
+            <div class="settings-sub">Клики и звон при добавлении</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="stark-sound-toggle" ${soundEnabled ? 'checked' : ''}>
+            <span class="slider-round"></span>
+          </label>
         </div>
       `;
-      document.body.appendChild(overlay);
+      settingsPage.appendChild(box);
 
-      document.querySelectorAll('.nav-item').forEach(nav => {
-        nav.addEventListener('click', () => {
-          if (document.body.classList.contains('light-theme')) {
-            overlay.style.background = '#f4f4f5';
-          } else {
-            overlay.style.background = '#09090b';
-          }
-          overlay.style.display = 'flex';
-          setTimeout(() => {
-            overlay.style.display = 'none';
-          }, 220);
-        }, true);
-      });
+      document.getElementById('stark-theme-select').onchange = (e) => applyColorTheme(e.target.value);
+      document.getElementById('stark-lang-select').onchange = (e) => applyLang(e.target.value);
+      document.getElementById('stark-sound-toggle').onchange = (e) => {
+        soundEnabled = e.target.checked;
+        localStorage.setItem('stark_sound', soundEnabled ? 'on' : 'off');
+        if (soundEnabled) playTone('cart');
+      };
     }
 
-    function boot() {
-      injectPaymentMethods();
-      injectDailyChest();
-      bindCartBounce();
-      bindSkeletonTabs();
-    }
-
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', () => setTimeout(boot, 200));
-    } else {
-      setTimeout(boot, 200);
-    }
-  })();
-</script>
+    // 5. ЭКРАН «СПАСИБО ЗА ПОКУПКУ» С РЕКОМЕНДАЦИЯМИ
+    function injectThanksModal() {
+      if (document.getElementById('stark-thanks-modal')) return;
+      const modal = document.createElement('div');
+      modal.id = 'stark-thanks-modal';
+      modal.style.cssText = 'display:none; position:fixed; inset:0; background:rgba(9,9,11,0.88); backdrop-filter:blur(8px); z-index:999999; align-items:center; justify-content:center; padding:20px;';
+      modal.innerHTML = `
+        <div style="background:#18181b; border:1px solid rgba(251,191,36,0.4); border-radius:24px; padding:24px 20px; max-width:340px; width:100%; text-align:center; box-shadow:0 20px 50px rgba(0,0,0,0.7);">
+          <div style="font-size:44px; margin-bottom:8px;">🎉</div>
+          <div style="font-size:20px; font-weight:800; color:#fff; margin-bottom:6px;">Спасибо за заказ!</div>
+          <div style="font-size:13px; color:#a1a1aa; line-height:1.45; margin-bottom:16px;">Заявка сформирована. После подтверждения оплаты звёзды или Premium поступят за 5–15 минут.</div>
+          <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); border-radius:14px; padding:12px; margin-bottom:16px; text-align:left;">
+            <div style="font-size:12px; font-weight:700; color:#fbbf24; margin-bottom:8px;">🔥 Рекомендуем к следующему заказу:</div>
 
 
 </body>
