@@ -2505,6 +2505,202 @@ setTimeout(function() {
   })();
 </script>
 
+<!-- === ЭТАП 1: СУНДУК ДНЯ, СПОСОБЫ ОПЛАТЫ, АНИМАЦИЯ КОРЗИНЫ И СКЕЛЕТОН === -->
+<style>
+  @keyframes starkCartBounce {
+    0% { transform: scale(1); }
+    30% { transform: scale(1.32) rotate(-10deg); }
+    60% { transform: scale(0.92) rotate(6deg); }
+    100% { transform: scale(1) rotate(0deg); }
+  }
+  .stark-cart-anim {
+    animation: starkCartBounce 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes starkShimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+  .stark-skeleton-box {
+    border-radius: 16px;
+    background: linear-gradient(90deg, rgba(255,255,255,0.04) 25%, rgba(255,255,255,0.12) 50%, rgba(255,255,255,0.04) 75%);
+    background-size: 200% 100%;
+    animation: starkShimmer 0.9s infinite linear;
+  }
+  .stark-chest-btn {
+    flex: 1;
+    background: linear-gradient(160deg, rgba(251, 191, 36, 0.16), rgba(236, 72, 153, 0.14));
+    border: 1px solid rgba(251, 191, 36, 0.4);
+    border-radius: 16px;
+    padding: 16px 8px;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+  }
+  .stark-chest-btn:active {
+    transform: scale(0.93);
+  }
+</style>
+
+<script>
+  (function initStarkPackOne() {
+    // 1. БЛОК СПОСОБОВ ОПЛАТЫ НА ГЛАВНОЙ
+    function injectPaymentMethods() {
+      const shop = document.getElementById('page-shop');
+      if (!shop || document.getElementById('stark-pay-methods')) return;
+
+      const box = document.createElement('div');
+      box.id = 'stark-pay-methods';
+      box.className = 'box';
+      box.style.marginTop = '14px';
+      box.innerHTML = `
+        <div style="font-size:14px; font-weight:700; margin-bottom:10px; color:#fbbf24;">💳 Доступные способы оплаты</div>
+        <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; text-align:center;">
+          <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); border-radius:12px; padding:10px 6px;">
+            <div style="font-size:20px; margin-bottom:4px;">⚡</div>
+            <div style="font-size:12px; font-weight:700;">СБП</div>
+            <div style="font-size:10px; color:#a1a1aa;">Без комиссии</div>
+          </div>
+          <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); border-radius:12px; padding:10px 6px;">
+            <div style="font-size:20px; margin-bottom:4px;">💳</div>
+            <div style="font-size:12px; font-weight:700;">Карты РФ</div>
+            <div style="font-size:10px; color:#a1a1aa;">Мир / Visa / MC</div>
+          </div>
+          <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); border-radius:12px; padding:10px 6px;">
+            <div style="font-size:20px; margin-bottom:4px;">💎</div>
+            <div style="font-size:12px; font-weight:700;">Крипто / TON</div>
+            <div style="font-size:10px; color:#a1a1aa;">USDT / TON</div>
+          </div>
+        </div>
+      `;
+      shop.appendChild(box);
+    }
+
+    // 2. СУНДУК ДНЯ ВО ВКЛАДКЕ ПРОМОКОДЫ
+    function injectDailyChest() {
+      const promoPage = document.getElementById('page-promo');
+      if (!promoPage || document.getElementById('stark-daily-chest')) return;
+
+      const today = new Date().toISOString().slice(0, 10);
+      const savedDay = localStorage.getItem('stark_chest_day');
+      const savedPrize = localStorage.getItem('stark_chest_prize');
+
+      const box = document.createElement('div');
+      box.id = 'stark-daily-chest';
+      box.className = 'box';
+      box.innerHTML = `
+        <div style="font-size:15px; font-weight:800; color:#fbbf24; margin-bottom:4px;">🎁 Сундук дня</div>
+        <div style="font-size:12px; color:#a1a1aa; margin-bottom:12px;">Откройте 1 сундук раз в сутки и заберите персональный промокод на скидку!</div>
+        <div id="stark-chests-row" style="display:flex; gap:10px;">
+          <div class="stark-chest-btn" data-idx="0"><div style="font-size:28px;">🧰</div><div style="font-size:12px; font-weight:700; margin-top:4px;">Сундук #1</div></div>
+          <div class="stark-chest-btn" data-idx="1"><div style="font-size:28px;">🧰</div><div style="font-size:12px; font-weight:700; margin-top:4px;">Сундук #2</div></div>
+          <div class="stark-chest-btn" data-idx="2"><div style="font-size:28px;">🧰</div><div style="font-size:12px; font-weight:700; margin-top:4px;">Сундук #3</div></div>
+        </div>
+        <div id="stark-chest-result" style="margin-top:12px; font-size:13px; text-align:center;"></div>
+      `;
+      promoPage.insertBefore(box, promoPage.firstChild);
+
+      const resEl = document.getElementById('stark-chest-result');
+      const btns = box.querySelectorAll('.stark-chest-btn');
+
+      if (savedDay === today && savedPrize) {
+        btns.forEach(b => { b.style.opacity = '0.45'; b.style.pointerEvents = 'none'; });
+        resEl.innerHTML = `<span style="color:#4ade80; font-weight:700;">✅ Сегодняшний приз: промокод <span style="background:rgba(251,191,36,0.2); color:#fbbf24; padding:2px 8px; border-radius:6px;">${savedPrize}</span></span>`;
+        return;
+      }
+
+      const prizes = ['STARK5', 'STARK10', 'STAR2027'];
+      btns.forEach(btn => {
+        btn.onclick = () => {
+          if (localStorage.getItem('stark_chest_day') === today) return;
+          const prize = prizes[Math.floor(Math.random() * prizes.length)];
+          localStorage.setItem('stark_chest_day', today);
+          localStorage.setItem('stark_chest_prize', prize);
+
+          btns.forEach(b => {
+            if (b === btn) {
+              b.innerHTML = `<div style="font-size:28px;">🎉</div><div style="font-size:12px; font-weight:800; color:#fbbf24; margin-top:4px;">${prize}</div>`;
+            } else {
+              b.style.opacity = '0.4';
+            }
+            b.style.pointerEvents = 'none';
+          });
+
+          resEl.innerHTML = `<span style="color:#4ade80; font-weight:700;">🎊 Поздравляем! Ваш промокод: <span style="background:rgba(251,191,36,0.2); color:#fbbf24; padding:2px 8px; border-radius:6px;">${prize}</span></span>`;
+          const promoInp = document.querySelector('#slot-promo input, #page-promo input');
+          if (promoInp) {
+            promoInp.value = prize;
+            promoInp.dispatchEvent(new Event('input', { bubbles: true }));
+          }
+        };
+      });
+    }
+
+    // 3. АНИМИРОВАННАЯ ИКОНКА КОРЗИНЫ ПРИ ДОБАВЛЕНИИ
+    function bindCartBounce() {
+      document.addEventListener('click', (e) => {
+        const btn = e.target.closest('button, .buy-btn');
+        if (!btn) return;
+        const txt = (btn.textContent || '').toLowerCase();
+        if (txt.includes('корзин') || txt.includes('купить')) {
+          const navItems = document.querySelectorAll('.nav-item');
+          navItems.forEach(item => {
+            if ((item.textContent || '').toLowerCase().includes('корзин')) {
+              const icon = item.querySelector('.nav-icon') || item;
+              icon.classList.remove('stark-cart-anim');
+              void icon.offsetWidth;
+              icon.classList.add('stark-cart-anim');
+            }
+          });
+        }
+      });
+    }
+
+    // 4. СКЕЛЕТОН-ЗАГРУЗКА ПРИ СМЕНЕ ВКЛАДОК
+    function bindSkeletonTabs() {
+      const overlay = document.createElement('div');
+      overlay.id = 'stark-skeleton-layer';
+      overlay.style.cssText = 'display:none; position:fixed; inset:0 0 64px 0; background:#09090b; z-index:8000; padding:16px; flex-direction:column; gap:14px;';
+      overlay.innerHTML = `
+        <div class="stark-skeleton-box" style="height:44px; width:60%; margin:0 auto;"></div>
+        <div class="stark-skeleton-box" style="height:96px; width:100%;"></div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+          <div class="stark-skeleton-box" style="height:120px;"></div>
+          <div class="stark-skeleton-box" style="height:120px;"></div>
+          <div class="stark-skeleton-box" style="height:120px;"></div>
+          <div class="stark-skeleton-box" style="height:120px;"></div>
+        </div>
+      `;
+      document.body.appendChild(overlay);
+
+      document.querySelectorAll('.nav-item').forEach(nav => {
+        nav.addEventListener('click', () => {
+          if (document.body.classList.contains('light-theme')) {
+            overlay.style.background = '#f4f4f5';
+          } else {
+            overlay.style.background = '#09090b';
+          }
+          overlay.style.display = 'flex';
+          setTimeout(() => {
+            overlay.style.display = 'none';
+          }, 220);
+        }, true);
+      });
+    }
+
+    function boot() {
+      injectPaymentMethods();
+      injectDailyChest();
+      bindCartBounce();
+      bindSkeletonTabs();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', () => setTimeout(boot, 200));
+    } else {
+      setTimeout(boot, 200);
+    }
+  })();
+</script>
 
 
 </body>
