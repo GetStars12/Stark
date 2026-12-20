@@ -2071,35 +2071,166 @@ setTimeout(function() {
           return;
         }
 
-        if (/\s/.test(val)) {
-          inp.style.borderColor = '#f87171';
-          hint.className = 'stark-hint-err';
-          hint.textContent = '❌ Уберите пробелы из ника';
-          return;
-        }
+<!-- === ПРЕМИУМ-ПРОВЕРКА @USERNAME И СТИЛЬНЫЕ КНОПКИ === -->
+<script>
+  (function initPremiumUsernameHelper() {
+    const STORAGE_KEY = 'stark_recent_usernames_v1';
 
-        if (/[^@a-zA-Z0-9_]/.test(val)) {
-          inp.style.borderColor = '#f87171';
-          hint.className = 'stark-hint-err';
-          hint.textContent = '❌ Используйте только латинские буквы, цифры и _';
-          return;
-        }
+    function getSavedUsers() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      } catch (e) {
+        return [];
+      }
+    }
 
-        if (val.length < 6) {
-          inp.style.borderColor = '#fbbf24';
-          hint.className = 'stark-hint-neutral';
-          hint.textContent = '⏳ Минимум 5 символов после @';
-          return;
-        }
+    function normalizeUsername(val) {
+      let s = String(val || '').trim();
+      if (!s) return '';
+      if (s.startsWith('https://t.me')) s = s.replace('https://t.me', '');
+      if (s.startsWith('t.me/')) s = s.replace('t.me/', '');
+      s = s.replace(/^@+/, '');
+      return s ? '@' + s : '';
+    }
 
-        if (isValidUsername(val)) {
-          inp.style.borderColor = '#4ade80';
-          hint.className = 'stark-hint-ok';
-          hint.textContent = '✅ Ник корректный — можно оформлять';
+    function isValidUsername(val) {
+      return /^@[a-zA-Z0-9_]{5,32}$/.test(String(val || '').trim());
+    }
+
+    function saveUser(raw) {
+      const clean = normalizeUsername(raw);
+      if (!isValidUsername(clean)) return;
+      let list = getSavedUsers().filter(u => u.toLowerCase() !== clean.toLowerCase());
+      list.unshift(clean);
+      list = list.slice(0, 3);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      renderChips();
+    }
+
+    function renderChips() {
+      const wrap = document.getElementById('stark-recent-users');
+      const inp = document.querySelector('#slot-username input');
+      if (!wrap || !inp) return;
+
+      wrap.innerHTML = '';
+      const users = getSavedUsers();
+      if (users.length === 0) {
+        wrap.style.display = 'none';
+        return;
+      }
+
+      wrap.style.display = 'flex';
+      wrap.style.flexWrap = 'wrap';
+      wrap.style.alignItems = 'center';
+      wrap.style.gap = '8px';
+      wrap.style.marginTop = '12px';
+      wrap.style.paddingTop = '10px';
+      wrap.style.borderTop = '1px solid rgba(255, 255, 255, 0.07)';
+
+      const lbl = document.createElement('span');
+      lbl.textContent = '🕒 Недавние:';
+      lbl.style.cssText = 'font-size:12px; font-weight:600; color:#a1a1aa; margin-right:2px;';
+      wrap.appendChild(lbl);
+
+      users.forEach(nick => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = nick;
+        btn.style.cssText = [
+          'background: linear-gradient(135deg, rgba(236,72,153,0.18), rgba(139,92,246,0.18))',
+          'border: 1px solid rgba(236,72,153,0.45)',
+          'color: #f9a8d4',
+          'font-size: 12px',
+          'font-weight: 700',
+          'padding: 6px 13px',
+          'border-radius: 999px',
+          'cursor: pointer',
+          'letter-spacing: 0.2px',
+          'box-shadow: 0 4px 12px rgba(236,72,153,0.15)',
+          'transition: transform 0.15s ease, box-shadow 0.2s ease'
+        ].join(';');
+
+        btn.onpointerdown = () => { btn.style.transform = 'scale(0.93)'; };
+        btn.onpointerup = () => { btn.style.transform = 'scale(1)'; };
+        btn.onpointerleave = () => { btn.style.transform = 'scale(1)'; };
+
+        btn.onclick = () => {
+          inp.value = nick;
+          inp.dispatchEvent(new Event('input', { bubbles: true }));
+          inp.dispatchEvent(new Event('change', { bubbles: true }));
+        };
+        wrap.appendChild(btn);
+      });
+    }
+
+    function attach() {
+      const slot = document.getElementById('slot-username');
+      if (!slot) return;
+      const inp = slot.querySelector('input');
+      if (!inp || inp.dataset.starkBound) return;
+      inp.dataset.starkBound = '1';
+
+      inp.style.transition = 'border-color 0.25s ease, box-shadow 0.25s ease';
+      inp.style.marginBottom = '0';
+
+      const hint = document.createElement('div');
+      hint.id = 'stark-user-hint';
+
+      const chips = document.createElement('div');
+      chips.id = 'stark-recent-users';
+
+      slot.appendChild(hint);
+      slot.appendChild(chips);
+
+      function setBadge(type, text) {
+        const base = 'display:flex; align-items:center; gap:7px; margin-top:10px; padding:8px 12px; border-radius:12px; font-size:12px; font-weight:600; line-height:1.35; transition:all 0.25s ease;';
+        if (type === 'ok') {
+          inp.style.borderColor = '#22c55e';
+          inp.style.boxShadow = '0 0 16px rgba(34, 197, 94, 0.22)';
+          hint.style.cssText = base + 'background:rgba(34,197,94,0.12); border:1px solid rgba(34,197,94,0.35); color:#86efac;';
+        } else if (type === 'err') {
+          inp.style.borderColor = '#ef4444';
+          inp.style.boxShadow = '0 0 16px rgba(239, 68, 68, 0.22)';
+          hint.style.cssText = base + 'background:rgba(239,68,68,0.12); border:1px solid rgba(239,68,68,0.35); color:#fca5a5;';
+        } else if (type === 'warn') {
+          inp.style.borderColor = '#f59e0b';
+          inp.style.boxShadow = '0 0 16px rgba(245, 158, 11, 0.2)';
+          hint.style.cssText = base + 'background:rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.35); color:#fde047;';
         } else {
-          inp.style.borderColor = '#f87171';
-          hint.className = 'stark-hint-err';
-          hint.textContent = '❌ Слишком длинный ник (максимум 32 символа)';
+          inp.style.borderColor = '#3f3f46';
+          inp.style.boxShadow = 'none';
+          hint.style.cssText = base + 'background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); color:#a1a1aa;';
+        }
+        hint.textContent = text;
+      }
+
+      function validate() {
+        let val = inp.value;
+        if (val && !val.startsWith('@') && val.trim().length > 0) {
+          val = normalizeUsername(val);
+          inp.value = val;
+        }
+
+        if (!val || val === '@') {
+          setBadge('neutral', '✨ Укажите @username получателя в Telegram');
+          return;
+        }
+        if (/\s/.test(val)) {
+          setBadge('err', '⚠️ Уберите пробелы из имени пользователя');
+          return;
+        }
+        if (/[^@a-zA-Z0-9_]/.test(val)) {
+          setBadge('err', '⚠️ Только латинские буквы, цифры и символ _');
+          return;
+        }
+        if (val.length < 6) {
+          setBadge('warn', '⏳ Введите минимум 5 символов после @');
+          return;
+        }
+        if (isValidUsername(val)) {
+          setBadge('ok', '✅ Ник проверен — можно выбирать пакет');
+        } else {
+          setBadge('err', '⚠️ Слишком длинный ник (максимум 32 символа)');
         }
       }
 
@@ -2109,7 +2240,6 @@ setTimeout(function() {
         if (isValidUsername(inp.value)) saveUser(inp.value);
       });
 
-      // Подставляем последний использованный ник при открытии, если поле пустое
       const saved = getSavedUsers();
       if (!inp.value && saved.length > 0) {
         inp.value = saved[0];
